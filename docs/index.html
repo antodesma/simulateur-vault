@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulateur de diversification patrimoniale - VAULT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #ece4d3;
+    --cream-light: #fbf9f4;
+    --white: #ffffff;
+    --ink: #23201c;
+    --ink-soft: #55504a;
+    --muted: #8a8275;
+    --line: #e5dcc5;
+    --accent: #8c7355;
+    --accent-dark: #6e5a41;
+    --good: #3f6e52;
+    --good-bg: #eaf1ec;
+    --amber: #b8903f;
+    --amber-bg: #f7f0e1;
+    --bad: #9c4a3f;
+    --bad-bg: #f8ece9;
+    --shadow: 0 1px 2px rgba(40,34,24,0.05), 0 3px 10px -4px rgba(40,34,24,0.12);
+    --shadow-lg: 0 14px 32px -12px rgba(40,34,24,0.22);
+    --radius: 9px;
+    --font-head: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --font-body: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 560px at 12% -8%, color-mix(in srgb, var(--accent) 7%, transparent), transparent 60%),
+      radial-gradient(900px 480px at 100% 0%, color-mix(in srgb, var(--good) 5%, transparent), transparent 55%),
+      var(--cream-light);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: var(--font-body);
+    padding: 0 0 70px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---- Header / hero ---- */
+  header {
+    background: linear-gradient(160deg, #1d1a16 0%, var(--ink) 55%, #2a251d 100%);
+    padding: 44px 24px 46px;
+    position: relative;
+    overflow: hidden;
+    /* Plein écran (sous la barre du haut) sur l'accueil, comme une vraie page de garde —
+       se réduit au gabarit compact ci-dessus (padding fixe) sur les autres onglets pour ne
+       pas pousser le contenu de travail hors champ. */
+    min-height: calc(100svh - 61px);
+    display: flex; align-items: center;
+    transition: min-height 0.25s ease, padding 0.25s ease;
+  }
+  header.hero-compact { min-height: 0; display: block; }
+  header .inner { max-width: 1040px; margin: 0 auto; position: relative; z-index: 1; width: 100%; }
+  .hero-grid { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; }
+  header .tagline {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #a89d89;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  header .tagline .dot { width:6px; height:6px; border-radius:50%; background: #e8cf9a; display:inline-block; }
+  header .wordmark { font-family: var(--font-body); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; color: var(--cream-light); margin-bottom: 14px; }
+  .hero-badge {
+    display: inline-block;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: #2a251d;
+    background: #e8cf9a;
+    padding: 5px 13px;
+    border-radius: 100px;
+    margin-bottom: 16px;
+  }
+  header h1 { font-family: var(--font-head); font-weight: 600; font-size: 1.85rem; margin: 0 0 12px; letter-spacing: -0.01em; line-height: 1.28; color: var(--cream-light); max-width: 620px; }
+  header p.sub { font-size: 0.92rem; color: #c9beac; margin: 0 0 20px; line-height: 1.65; max-width: 620px; }
+  .hero-stats { display: flex; align-items: center; gap: 10px; font-size: 0.78rem; color: #a89d89; margin-bottom: 24px; }
+  .hero-stats .dash { opacity: 0.6; }
+  .cta-btn {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #e8cf9a;
+    color: #2a251d;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .cta-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+  .cta-btn span { transition: transform 0.15s; }
+  .cta-btn:hover span { transform: translateX(3px); }
+  .hero-ctas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .cta-btn-outline {
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: transparent;
+    color: var(--cream-light);
+    border: 1px solid rgba(232,207,154,0.45);
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .cta-btn-outline:hover { border-color: #e8cf9a; background: rgba(232,207,154,0.08); }
+  .hero-credit { font-size: 0.72rem; color: #8a8072; }
+  .hero-art { position: relative; will-change: opacity, transform; }
+  .hero-art::before { content:""; position:absolute; inset:-30px; background: radial-gradient(circle, rgba(232,207,154,0.18), transparent 70%); filter: blur(6px); z-index:-1; }
+  .hero-art-card {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px;
+    width: 300px;
+    padding: 34px 20px 22px;
+    border-radius: 16px;
+    border: 1px solid rgba(232,207,154,0.22);
+    background: linear-gradient(165deg, rgba(232,207,154,0.07), rgba(0,0,0,0.12));
+  }
+  .hero-stepper { width: 100%; display: flex; align-items: center; justify-content: space-between; position: relative; }
+  .hero-stepper::before { content:""; position: absolute; left: 6px; right: 6px; top: 4px; height: 1px; background: rgba(232,207,154,0.25); }
+  .hero-step { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+  .hero-step .dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(232,207,154,0.35); border: 1px solid rgba(232,207,154,0.5); }
+  .hero-step.is-current .dot { background: #e8cf9a; }
+  .hero-step .lbl { font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: #a89d89; white-space: nowrap; }
+  .hero-step.is-current .lbl { color: #e8cf9a; }
+  .hero-copy { will-change: opacity, transform; }
+  @media (max-width: 760px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-art { display: none; }
+  }
+
+  /* ---- Breadcrumb ---- */
+  .breadcrumb-bar { background: var(--cream-light); border-bottom: 1px solid var(--line); }
+  .breadcrumb-bar .inner { max-width: 1040px; margin: 0 auto; padding: 8px 24px; font-size: 0.74rem; color: var(--muted); letter-spacing: 0.02em; }
+  .breadcrumb-bar b { color: var(--ink-soft); font-weight: 600; }
+
+  /* ---- Guided tour FAB ---- */
+  .tour-fab-wrap { position: fixed; right: 20px; bottom: 20px; z-index: 250; opacity: 0; transform: translateY(12px); transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none; }
+  .tour-fab-wrap.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .tour-fab-wrap.pulse .tour-fab { animation: tourFabPulse 1.6s ease-in-out 2; }
+  @keyframes tourFabPulse {
+    0%, 100% { box-shadow: 0 6px 20px rgba(40,34,24,0.3), 0 0 0 0 rgba(140,115,85,0.45); }
+    50% { box-shadow: 0 6px 20px rgba(40,34,24,0.3), 0 0 0 10px rgba(140,115,85,0); }
+  }
+  .tour-fab {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    font-weight: 600;
+    background: var(--ink);
+    color: var(--cream-light);
+    border: none;
+    padding: 12px 20px 12px 16px;
+    border-radius: 100px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 6px 20px rgba(40,34,24,0.3);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .tour-fab:hover { background: var(--accent-dark); transform: translateY(-1px); }
+  .tour-fab svg { color: #e8cf9a; flex-shrink: 0; }
+  .tour-fab-close {
+    position: absolute; top: -7px; right: -7px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--white); border: 1px solid var(--line); color: var(--muted);
+    font-size: 11px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: var(--shadow);
+  }
+  .tour-fab-close:hover { color: var(--bad); }
+  @media (max-width: 760px) { .tour-fab-wrap { right: 14px; bottom: 14px; } .tour-fab span.fab-label { display: none; } }
+
+  /* ---- Top bar : logo + navigation (sticky, tout en haut) ---- */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,0.98);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .inner {
+    max-width: 1040px; margin: 0 auto; padding: 10px 24px;
+    display: flex; align-items: center; gap: 22px;
+  }
+  .topbar-export-btn {
+    flex-shrink: 0; display: flex; align-items: center; gap: 7px;
+    font-family: var(--font-body); font-size: 0.74rem; font-weight: 600;
+    color: var(--ink-soft); background: transparent; border: 1.5px solid var(--line);
+    border-radius: 7px; padding: 7px 12px; cursor: pointer; white-space: nowrap;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .topbar-export-btn:hover { border-color: var(--accent); color: var(--accent-dark); }
+  .topbar-export-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  @media (max-width: 760px) { .topbar-export-btn span { display: none; } }
+  .topbar-logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; cursor: pointer; }
+  .topbar-logo-mark {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--ink);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .topbar-logo-mark svg { width: 18px; height: 18px; }
+  .topbar-logo-text { font-family: var(--font-body); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.03em; color: var(--ink); line-height: 1.2; }
+  .topbar-logo-text small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 0.6rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
+  .tab-bar {
+    display: flex; gap: 6px; flex: 1; flex-wrap: wrap; position: relative;
+  }
+  .navitem { position: relative; flex: none; }
+  .navitem > button {
+    display: flex; align-items: center; gap: 6px;
+    white-space: nowrap;
+    background: var(--cream-light); border: 1px solid var(--line);
+    padding: 7px 14px;
+    border-radius: 100px;
+    font-family: var(--font-body);
+    font-size: 0.8rem; font-weight: 600;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+  }
+  .navitem > button .chev { transition: transform 0.16s ease; opacity: 0.55; flex-shrink: 0; }
+  .navitem > button:hover { background: var(--cream); border-color: var(--accent); }
+  .navitem > button.active { color: var(--cream-light); background: var(--ink); border-color: var(--ink); }
+  .navitem:hover .chev, .navitem:focus-within .chev, .navitem.open .chev { transform: rotate(180deg); }
+  .navdrop {
+    position: absolute; top: calc(100% + 8px); left: 0;
+    min-width: 230px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow-lg);
+    padding: 6px;
+    opacity: 0; visibility: hidden; transform: translateY(-6px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s;
+    z-index: 45;
+  }
+  .navitem:hover .navdrop, .navitem:focus-within .navdrop, .navitem.open .navdrop { opacity: 1; visibility: visible; transform: translateY(0); }
+  .navdrop button {
+    font: inherit; font-family: var(--font-body);
+    display: block; width: 100%; text-align: left;
+    background: none; border: none; border-radius: 7px;
+    padding: 9px 11px; cursor: pointer;
+    font-size: 0.82rem; font-weight: 600; color: var(--ink);
+  }
+  .navdrop button:hover, .navdrop button.active { background: var(--cream); }
+  .navdrop button.active { color: var(--accent-dark); }
+  @media (max-width: 760px) { .topbar-logo-text { display: none; } }
+  @media (max-width: 960px) { .topbar .inner { flex-wrap: wrap; } .tab-bar { width: 100%; } }
+
+  /* ---- Compliance bar ---- */
+  .compliance-bar { background: var(--cream); border-bottom: 1px solid var(--line); }
+  .compliance-bar .inner { max-width: 1040px; margin: 0 auto; padding: 9px 24px; font-size: 0.74rem; color: var(--ink-soft); text-align: center; line-height: 1.5; }
+
+  /* ---- Exec bar (bandeau de synthèse, non sticky - déjà repris dans Accueil) ---- */
+  .exec-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--line);
+  }
+  .exec-bar .inner {
+    max-width: 1040px; margin: 0 auto; padding: 13px 24px;
+    display: flex; gap: 28px;
+    overflow-x: auto;
+  }
+  .exec-bar .inner::-webkit-scrollbar { height: 0; }
+  .exec-item { flex-shrink: 0; }
+  .exec-item .lbl { font-size: 0.63rem; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); white-space: nowrap; }
+  .exec-item .v { font-family: var(--font-head); font-size: 1.05rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .exec-item .v.good { color: var(--good); }
+  .exec-item .v.gold { color: var(--accent-dark); }
+
+  .tab-panel { display: none; animation: fadeIn 0.25s ease; padding-top: 26px; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px);} to { opacity: 1; transform: translateY(0);} }
+
+  h2 {
+    font-family: var(--font-head);
+    font-size: 1.22rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 4px;
+    letter-spacing: -0.005em;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  h2 svg { flex-shrink: 0; width: 22px; height: 22px; stroke: var(--accent); }
+  h2 .step-sub { display:block; font-family: var(--font-body); font-size: 0.78rem; font-weight: 400; color: var(--muted); margin-top:4px; }
+  .section-head { margin-bottom: 20px; padding-bottom: 14px; border-bottom: 2px solid var(--line); }
+
+  .panel {
+    position: relative;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 26px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .panel::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 40%, var(--good)));
+  }
+  .panel h2.sub-h { font-size: 1.05rem; }
+  .panel h2.sub-h .step-sub { font-size: 0.74rem; }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 7px;
+  }
+  .field .hint {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.55;
+  }
+  .field.nested {
+    margin-left: 18px;
+    padding: 14px 16px;
+    background: var(--cream-light);
+    border-radius: 10px;
+    border-left: 3px solid var(--accent);
+  }
+  .money-input {
+    font-family: var(--font-body);
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--ink);
+    padding: 10px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 8px;
+    width: 240px;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .money-input:focus { outline: none; border-color: var(--accent); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+  }
+  .range-row { display: flex; align-items: center; gap: 14px; }
+  .range-row .val {
+    font-family: var(--font-head); font-weight: 600; color: var(--accent-dark);
+    min-width: 58px; text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .toggle-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .toggle-row button {
+    font-family: var(--font-body); font-size: 0.85rem; font-weight: 600;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 9px 16px; border-radius: 8px; cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .toggle-row button.active { background: var(--ink); color: var(--cream-light); border-color: var(--ink); }
+  .toggle-row button:hover:not(.active) { background: var(--cream-light); border-color: var(--accent); }
+
+  .alloc-row {
+    display: grid; grid-template-columns: 185px 1fr 54px;
+    gap: 12px; align-items: center; margin-bottom: 12px;
+    font-size: 0.85rem;
+  }
+  .alloc-row .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; }
+  .alloc-sum {
+    font-size: 0.82rem; margin-top: 10px;
+    padding: 9px 12px; border-radius: 8px; background: var(--good-bg); color: var(--good);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 760px) { .compare-grid { grid-template-columns: 1fr; } }
+  .pie-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; text-align: center; box-shadow: var(--shadow); }
+  .pie-card h3 { font-family: var(--font-head); font-weight: 600; font-size: 1.02rem; margin: 0 0 16px; color: var(--ink); }
+  .pie {
+    width: 180px; height: 180px; border-radius: 50%; margin: 0 auto 18px;
+    border: 4px solid #fff; box-shadow: var(--shadow-lg);
+  }
+  .legend { font-size: 0.76rem; text-align: left; display: inline-block; }
+  .legend div { margin-bottom: 5px; }
+  .legend .swatch { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:7px; }
+  .vol-badge { margin-top: 16px; }
+  .vol-badge .num { font-family: var(--font-head); font-size: 2rem; font-weight: 700; color: var(--ink); }
+  .vol-badge .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .formula {
+    background: var(--cream-light); border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 18px; margin: 16px 0;
+    font-family: 'Courier New', monospace; font-size: 0.88rem; color: var(--ink-soft);
+  }
+  .formula .label {
+    display: block; font-family: var(--font-body); font-size: 0.68rem;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 7px;
+  }
+  .callout {
+    background: #fff; border-left: 4px solid var(--accent); padding: 15px 19px;
+    border-radius: 0 10px 10px 0; margin: 16px 0;
+    font-size: 0.88rem; line-height: 1.6;
+    box-shadow: var(--shadow); color: var(--ink-soft);
+  }
+  .callout.result { border-left-color: var(--good); background: var(--good-bg); color: var(--ink); }
+  .callout.warn { border-left-color: var(--bad); background: var(--bad-bg); color: var(--ink); }
+
+  .result-banner {
+    background: var(--ink);
+    color: var(--cream-light); border-radius: var(--radius); padding: 28px 30px; margin: 22px 0;
+    box-shadow: var(--shadow-lg);
+  }
+  .result-banner .big { font-family: var(--font-head); font-size: 2.5rem; font-weight: 700; color: #f1e4c8; }
+  .result-banner p { line-height: 1.65; font-size: 0.96rem; }
+
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 16px 0; }
+  .metric-tile { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 16px; text-align: center; box-shadow: var(--shadow); }
+  .metric-tile .num { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+  .metric-tile .lbl { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 5px; }
+
+  .compare-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 16px 0; }
+  .compare-table th, .compare-table td { border: 1px solid var(--line); padding: 11px 13px; text-align: left; }
+  .compare-table th { background: var(--cream-light); color: var(--ink); font-weight: 700; }
+  .compare-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .compare-table tr.win td { background: var(--good-bg); font-weight: 700; }
+
+  .memo-box { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px 32px; font-family: var(--font-body); line-height: 1.68; box-shadow: var(--shadow); }
+  .memo-box h3 { font-family: var(--font-head); font-weight: 600; color: var(--ink); margin-top: 24px; margin-bottom: 9px; font-size: 1.02rem; }
+  .memo-box h3:first-child { margin-top: 0; }
+  .memo-box .memo-head { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .memo-box .memo-title { font-family: var(--font-head); font-weight: 600; font-size: 1.3rem; color: var(--ink); margin: 0 0 2px; }
+  .memo-box hr { border: none; border-top: 1px solid var(--line); margin: 20px 0; }
+  .print-btn {
+    font-family: var(--font-body); font-size: 0.85rem; font-weight: 700;
+    background: var(--ink); color: var(--cream-light); border: none; padding: 12px 22px;
+    border-radius: 8px; cursor: pointer; margin-bottom: 18px;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .print-btn:hover { background: var(--accent-dark); }
+
+  /* ---- Barre d'outils de démonstration : profils d'exemple + réinitialiser ----
+     Menu déroulant « maison » (bouton + panneau position:fixed sorti du flux,
+     comme sur GLP/Beelong) plutôt qu'un <select> natif du navigateur. */
+  .demo-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .demo-toolbar label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .ghost-btn {
+    font-family: var(--font-body); font-size: 0.82rem; font-weight: 600; color: var(--ink-soft);
+    background: var(--white); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .ghost-btn:hover { background: var(--cream); color: var(--ink); border-color: var(--accent); }
+  .preset-wrap { position: relative; }
+  .preset-btn {
+    font-family: var(--font-body); font-size: 0.82rem; font-weight: 600; color: var(--ink);
+    background: var(--white); border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 9px;
+    max-width: 360px; transition: border-color 0.15s;
+  }
+  .preset-btn:hover { border-color: var(--accent); }
+  .preset-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .preset-chevron { flex: none; opacity: 0.75; transition: transform 0.15s ease; }
+  .preset-wrap.open .preset-chevron { transform: rotate(180deg); }
+  .preset-menu {
+    position: fixed; z-index: 1000; max-width: min(380px, 90vw);
+    background: var(--white); border: 1px solid var(--line); border-radius: 10px;
+    box-shadow: var(--shadow-lg); padding: 5px; display: none;
+  }
+  .preset-menu.open { display: block; }
+  .preset-option { display: flex; flex-direction: column; gap: 1px; padding: 9px 11px; border-radius: 7px; cursor: pointer; }
+  .preset-option:hover { background: var(--cream); }
+  .preset-option.active { background: var(--cream); }
+  .preset-option-label { font-size: 0.82rem; font-weight: 600; color: var(--ink); }
+  .preset-option-desc { font-size: 0.72rem; color: var(--muted); }
+  .demo-profil-actif:not([hidden]) {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 0.76rem; color: var(--accent-dark);
+    background: var(--cream); border: 1px solid var(--line); border-radius: 7px;
+    padding: 6px 11px; margin-bottom: 18px;
+  }
+  .demo-profil-actif svg { flex: none; color: var(--accent-dark); }
+
+  /* Market context tab */
+  .market-date { font-size: 0.72rem; color: var(--muted); margin-top: 24px; text-align: right; }
+
+  /* ---- Contexte marché : cartes de veille sourcées ---- */
+  .marche-section { margin-bottom: 30px; }
+  .marche-section-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .marche-section-head h3 { display: flex; align-items: center; gap: 8px; font-family: var(--font-head); font-size: 1rem; font-weight: 600; color: var(--ink); margin: 0; }
+  .marche-section-head h3 svg { flex: none; color: var(--accent-dark); }
+  .side-nav-link svg { flex: none; }
+  .marche-section-head .count { font-size: 0.72rem; color: var(--muted); }
+  .veille-item { background: var(--white); border: 1px solid var(--line); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; box-shadow: var(--shadow); }
+  .veille-item.unreliable { border-left-color: var(--amber); }
+  .veille-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; margin-bottom: 4px; }
+  .veille-libelle { font-weight: 600; font-size: 0.92rem; color: var(--ink); max-width: 560px; }
+  .veille-valeur { font-family: var(--font-head); font-weight: 700; font-size: 1.08rem; color: var(--accent-dark); white-space: nowrap; }
+  .veille-date-badge { font-size: 0.66rem; color: var(--muted); background: var(--cream); border-radius: 100px; padding: 2px 10px; display: inline-block; margin-top: 6px; }
+  .veille-lecture { font-size: 0.85rem; color: var(--ink-soft); line-height: 1.6; margin: 10px 0 8px; }
+  .veille-lecture strong { color: var(--ink); font-weight: 600; }
+  .veille-lecture .lecture-tag { font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-dark); font-weight: 700; margin-right: 6px; }
+  .veille-source { font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .veille-source a { color: var(--accent-dark); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+  .veille-source a:hover { color: var(--accent); }
+  .veille-caveat { font-size: 0.68rem; color: var(--amber); display: inline-flex; align-items: center; gap: 4px; }
+
+  /* Glossary tab */
+  .gloss-search { width: 100%; padding: 12px 16px; border: 1.5px solid var(--line); border-radius: 8px; font-family: var(--font-body); font-size: 0.92rem; margin-bottom: 18px; background: #fff; }
+  .gloss-search:focus { outline: none; border-color: var(--accent); }
+
+  /* ---- Mise en page à sommaire latéral (Glossaire, Contexte marché) ---- */
+  .side-layout { display: flex; gap: 26px; align-items: flex-start; }
+  .side-content { flex: 1; min-width: 0; }
+  .side-nav {
+    position: sticky; top: 66px; z-index: 5; flex: 0 0 180px;
+    display: flex; flex-direction: column; gap: 1px;
+    padding: 2px 0 10px 14px; border-left: 2px solid var(--line);
+  }
+  .side-nav-cap {
+    font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em;
+    color: var(--muted); margin: 0 0 9px; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  }
+  .side-nav-link {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.78rem; font-weight: 500; color: var(--ink-soft); text-decoration: none;
+    padding: 7px 0 7px 12px; margin-left: -14px; border-left: 2px solid transparent;
+    transition: border-color 0.15s, color 0.15s, background 0.15s; line-height: 1.32;
+    border-radius: 0 6px 6px 0; cursor: pointer;
+  }
+  .side-nav-link:hover { color: var(--ink); border-color: var(--accent); }
+  .side-nav-link.active { color: var(--ink); font-weight: 700; border-left-color: var(--accent); background: var(--cream); }
+  @media (max-width: 860px) {
+    .side-layout { flex-direction: column; }
+    .side-nav {
+      position: sticky; top: 53px; z-index: 25; flex: none; width: calc(100% + 48px); margin: 0 -24px 18px;
+      flex-direction: row; align-items: center; flex-wrap: nowrap; gap: 2px;
+      padding: 7px 24px; border-left: none; border-bottom: 2px solid var(--line);
+      background: rgba(246,242,233,0.97); backdrop-filter: blur(6px);
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+    }
+    .side-nav-cap { display: none; }
+    .side-nav-link { padding: 8px 12px; margin: 0; border-left: none; border-bottom: 2px solid transparent; flex: none; border-radius: 0; white-space: nowrap; }
+    .side-nav-link.active { border-left: none; border-bottom-color: var(--accent); background: transparent; }
+  }
+  .gloss-cat, .marche-section { scroll-margin-top: 80px; }
+  .gloss-cat { display: flex; align-items: center; gap: 7px; font-family: var(--font-body); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent-dark); margin: 22px 0 10px; }
+  .gloss-cat svg { flex: none; }
+  .gloss-cat:first-child { margin-top: 0; }
+  .gloss-item { background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .gloss-item dt { font-family: var(--font-head); font-weight: 600; font-size: 0.96rem; color: var(--ink); margin-bottom: 6px; }
+  .gloss-item dd { margin: 0; font-size: 0.86rem; line-height: 1.6; color: var(--ink-soft); }
+  .gloss-item dd .ex { display: block; margin-top: 6px; color: var(--accent-dark); }
+  .gloss-empty { text-align: center; color: var(--muted); font-size: 0.88rem; padding: 30px 0; }
+
+  /* Gauges (cadrans) */
+  .gauge-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px; margin-top: 8px; }
+  .gauge-tile { text-align: center; padding: 10px 6px 4px; }
+  .gauge-svg { line-height: 0; }
+  .gauge-val { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; color: var(--ink); margin-top: 4px; }
+  .gauge-lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 3px; max-width: 160px; margin-left: auto; margin-right: auto; line-height: 1.4; }
+  .mini-gauge { margin: 10px auto 0; }
+
+  /* Accueil / home dashboard */
+  .hero-summary { text-align: left; max-width: 760px; margin: 0 0 16px; font-size: 0.95rem; color: var(--ink-soft); line-height: 1.6; }
+  .hero-summary strong { color: var(--ink); font-weight: 700; }
+  .homelinks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .homelink {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    text-align: left; font-family: var(--font-body); font-size: 0.88rem; font-weight: 600;
+    color: var(--ink); background: var(--cream-light); border: 1px solid var(--line);
+    padding: 14px 18px; border-radius: 10px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .homelink:hover { border-color: var(--accent); background: #fff; }
+  .homelink .arrow { color: var(--accent-dark); font-size: 1.1rem; }
+
+  footer { font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 56px; }
+
+  /* ---- Visite guidée : carte flottante en bas, non modale, + repère lumineux sur l'élément concerné ---- */
+  #tourBar { display: none; }
+  body.mode-visite #tourBar {
+    display: flex; justify-content: center;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 310;
+    padding: 0 14px max(16px, env(safe-area-inset-bottom));
+    pointer-events: none;
+  }
+  body.mode-visite .topbar, body.mode-visite header, body.mode-visite .tour-fab-wrap { display: none !important; }
+  body.mode-visite { padding-bottom: 230px; }
+  .tour-card {
+    pointer-events: auto;
+    background: var(--white); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 16px; padding: 18px 20px 16px; box-shadow: var(--shadow-lg);
+    max-width: 420px; width: 100%;
+  }
+  .tour-card-module {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--accent-dark); margin-bottom: 10px;
+    padding-bottom: 9px; border-bottom: 1px solid var(--line);
+  }
+  .tour-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 9px; }
+  #tourStepLabel { font-size: 0.65rem; color: var(--muted); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+  #tourQuitter {
+    font-family: var(--font-body); font-size: 0.72rem; font-weight: 600;
+    background: none; border: none; color: var(--muted); cursor: pointer; padding: 4px;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  #tourQuitter:hover { color: var(--ink); }
+  .tour-card h4 { font-family: var(--font-head); font-weight: 600; color: var(--ink); font-size: 1.1rem; margin: 0 0 7px; line-height: 1.25; }
+  .tour-card p { font-size: 0.85rem; line-height: 1.55; color: var(--ink-soft); margin: 0 0 15px; }
+  .tour-nav { display: flex; align-items: center; gap: 10px; }
+  .tour-dots { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+  .tour-dots-fill { height: 100%; border-radius: 2px; background: var(--ink); transition: width 0.25s ease; }
+  .tour-nav .prev {
+    font-family: var(--font-body); font-size: 0.82rem; font-weight: 600;
+    background: none; border: 1px solid var(--line); color: var(--ink);
+    border-radius: 20px; padding: 9px 13px; cursor: pointer; flex: none;
+  }
+  .tour-nav .prev:disabled { opacity: 0.35; cursor: default; }
+  .tour-nav .next {
+    font-family: var(--font-body); font-size: 0.82rem; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--ink); color: var(--cream-light); border: none;
+    border-radius: 20px; padding: 9px 16px; cursor: pointer; flex: none;
+  }
+  @media (max-width: 560px) {
+    .tour-card { border-radius: 14px 14px 0 0; max-width: none; }
+    body.mode-visite #tourBar { padding: 0; }
+  }
+  .tour-cible {
+    outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px;
+    animation: tourPulse 1.7s ease-in-out infinite;
+    scroll-margin: 140px;
+  }
+  @keyframes tourPulse {
+    0%, 100% { outline-color: var(--accent); }
+    50% { outline-color: #e8cf9a; }
+  }
+
+  @media print {
+    .exec-bar, header, .panel, .print-btn, .no-print, .topbar, #tourBar, .compliance-bar { display: none !important; }
+    body { padding: 0; background: #fff; }
+    .memo-box { border: none; padding: 0; box-shadow: none; }
+    .tab-panel { display: block !important; }
+    .tab-panel:not(#tab-synthese) { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="topbar no-print">
+  <div class="inner">
+    <div class="topbar-logo" id="logoHome">
+      <div class="topbar-logo-mark">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#e8cf9a" stroke-width="2.2">
+          <circle cx="24" cy="24" r="16"/>
+          <circle cx="24" cy="24" r="6" fill="rgba(232,207,154,0.15)"/>
+          <rect x="21" y="19" width="6" height="6" rx="1.4" fill="#e8cf9a" stroke="none"/>
+          <rect x="22.7" y="25" width="2.6" height="6" fill="#e8cf9a" stroke="none"/>
+        </svg>
+      </div>
+      <div class="topbar-logo-text">VAULT<small>Family Office</small></div>
+    </div>
+    <nav class="tab-bar" id="tabBar"></nav>
+    <button class="topbar-export-btn" id="topbarExportBtn" title="Exporter en PDF">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+      <span>Export PDF</span>
+    </button>
+  </div>
+</nav>
+
+<header>
+  <div class="inner hero-grid">
+    <div class="hero-copy">
+      <div class="tagline"><span class="dot"></span>Outil réalisé par Antonin Desmazures - candidature VAULT Family Office</div>
+      <span class="hero-badge">Préparé pour l'entretien du 10 décembre 2026</span>
+      <h1>Diversifier un patrimoine concentré d'entrepreneur</h1>
+      <p class="sub">La majorité des clients UHNW d'un family office comme VAULT ont bâti leur fortune autour d'une seule entreprise - concentrée, peu liquide. Ce simulateur illustre, avec de vraies mathématiques de portefeuille, pourquoi et de combien la diversification réduit le risque, génère du revenu passif, et ce que ça implique en financement et en fiscalité.</p>
+      <div class="hero-stats">
+        <span>8 modules</span><span class="dash">·</span><span>Scénarios de marché</span><span class="dash">·</span><span>Export PDF</span>
+      </div>
+      <div class="hero-ctas">
+        <button class="cta-btn" id="heroCta">Commencer le diagnostic <span>→</span></button>
+        <button class="cta-btn-outline" id="heroCtaPreset">Voir un cas type <span>→</span></button>
+      </div>
+      <div class="hero-credit">Réalisé par Antonin Desmazures</div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-art-card">
+        <svg viewBox="0 0 320 320" width="220" height="220">
+          <circle cx="160" cy="160" r="142" fill="none" stroke="rgba(232,207,154,0.15)" stroke-width="1"/>
+          <circle cx="160" cy="160" r="112" fill="none" stroke="rgba(232,207,154,0.3)" stroke-width="1.4"/>
+          <circle cx="160" cy="160" r="82" fill="none" stroke="#e8cf9a" stroke-width="1.8"/>
+          <g fill="#e8cf9a" opacity="0.85">
+            <circle cx="160" cy="46" r="4"/><circle cx="240" cy="80" r="4"/><circle cx="274" cy="160" r="4"/>
+            <circle cx="240" cy="240" r="4"/><circle cx="160" cy="274" r="4"/><circle cx="80" cy="240" r="4"/>
+            <circle cx="46" cy="160" r="4"/><circle cx="80" cy="80" r="4"/>
+          </g>
+          <circle cx="160" cy="160" r="36" fill="rgba(232,207,154,0.1)" stroke="#e8cf9a" stroke-width="1.8"/>
+          <rect x="149" y="144" width="22" height="20" rx="4" fill="#e8cf9a" opacity="0.9"/>
+          <rect x="156" y="160" width="8" height="20" fill="#e8cf9a" opacity="0.9"/>
+        </svg>
+        <div class="hero-stepper">
+          <div class="hero-step is-current"><span class="dot"></span><span class="lbl">Concentration</span></div>
+          <div class="hero-step"><span class="dot"></span><span class="lbl">Diversification</span></div>
+          <div class="hero-step"><span class="dot"></span><span class="lbl">Résultats</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="tour-fab-wrap no-print" id="tourFabWrap">
+  <button class="tour-fab-close" id="tourFabClose" title="Masquer">✕</button>
+  <button class="tour-fab" id="startTour">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 7v5l3 3"/></svg>
+    <span class="fab-label">Visite guidée</span>
+  </button>
+</div>
+
+<div class="compliance-bar no-print">
+  <div class="inner">Simulation pédagogique à usage de démonstration - ne constitue ni un conseil en investissement, ni un conseil fiscal ou juridique personnalisé. Hypothèses de rendement, volatilité et corrélation illustratives.</div>
+</div>
+
+<div class="exec-bar no-print">
+  <div class="inner">
+    <div class="exec-item"><div class="lbl">Concentration actuelle</div><div class="v" id="execConc">—</div></div>
+    <div class="exec-item"><div class="lbl">Volatilité avant</div><div class="v" id="execVolAvant">—</div></div>
+    <div class="exec-item"><div class="lbl">Volatilité après</div><div class="v good" id="execVolApres">—</div></div>
+    <div class="exec-item"><div class="lbl">Réduction du risque</div><div class="v good" id="execReduction">—</div></div>
+    <div class="exec-item"><div class="lbl">Revenu passif après</div><div class="v gold" id="execRevenu">—</div></div>
+    <div class="exec-item"><div class="lbl">Sharpe avant → après</div><div class="v gold" id="execSharpe">—</div></div>
+  </div>
+</div>
+
+<div class="breadcrumb-bar no-print"><div class="inner">ACCUEIL&nbsp;&nbsp;›&nbsp;&nbsp;<b id="breadcrumbCurrent">Vue d'ensemble</b></div></div>
+
+<div class="wrap">
+
+  <!-- TAB 0 : ACCUEIL -->
+  <div class="tab-panel active" id="tab-accueil">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 11.5L12 4l8 7.5M6 10v9h12v-9"/></svg>Vue d'ensemble <span class="step-sub">Le tableau de bord - un coup d'œil avant de rentrer dans le détail</span></h2></div>
+    <div class="panel">
+      <p class="hero-summary">Ce simulateur illustre, avec de vraies mathématiques de portefeuille, l'impact d'une diversification sur le patrimoine d'un entrepreneur : <strong>moins de risque, plus de revenu passif, un meilleur rendement ajusté du risque</strong>. Les 4 cadrans ci-dessous se mettent à jour en temps réel à mesure que vous ajustez les paramètres dans les onglets suivants.</p>
+      <div class="demo-toolbar no-print">
+        <label>Profil de démonstration</label>
+        <div class="preset-wrap" id="presetWrap">
+          <button type="button" class="preset-btn" id="presetBtn" aria-haspopup="true" aria-expanded="false">
+            <span id="presetBtnLabel">Profil par défaut</span>
+            <svg class="preset-chevron" width="10" height="10" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M2.2 4 5.5 7.3 8.8 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <div class="preset-menu" id="presetMenu"></div>
+        </div>
+        <button type="button" class="ghost-btn" id="resetBtn">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M12 7A5 5 0 1 1 10.3 3.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 1.5V4.5H9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Réinitialiser
+        </button>
+      </div>
+      <div class="demo-profil-actif no-print" id="demoProfilActif" hidden></div>
+      <div class="gauge-grid">
+        <div class="gauge-tile">
+          <div class="gauge-svg" id="gaugeConc"></div>
+          <div class="gauge-val" id="gaugeConcVal">—</div>
+          <div class="gauge-lbl">Concentration actuelle du patrimoine</div>
+        </div>
+        <div class="gauge-tile">
+          <div class="gauge-svg" id="gaugeVol"></div>
+          <div class="gauge-val" id="gaugeVolVal">—</div>
+          <div class="gauge-lbl">Volatilité du portefeuille après diversification</div>
+        </div>
+        <div class="gauge-tile">
+          <div class="gauge-svg" id="gaugeReduction"></div>
+          <div class="gauge-val" id="gaugeReductionVal">—</div>
+          <div class="gauge-lbl">Réduction du risque obtenue</div>
+        </div>
+        <div class="gauge-tile">
+          <div class="gauge-svg" id="gaugeSharpe"></div>
+          <div class="gauge-val" id="gaugeSharpeVal">—</div>
+          <div class="gauge-lbl">Ratio de Sharpe après diversification</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 class="sub-h" style="margin-bottom:14px;">Parcourir le diagnostic étape par étape</h2>
+      <div class="homelinks-grid">
+        <button class="homelink" data-gotab="profil">Renseigner le profil du client<span class="arrow">→</span></button>
+        <button class="homelink" data-gotab="alloc">Définir la stratégie de diversification<span class="arrow">→</span></button>
+        <button class="homelink" data-gotab="resultats">Voir les résultats détaillés<span class="arrow">→</span></button>
+        <button class="homelink" data-gotab="projection">Projeter &amp; financer la sortie<span class="arrow">→</span></button>
+        <button class="homelink" data-gotab="fiscal">Examiner le volet fiscal<span class="arrow">→</span></button>
+        <button class="homelink" data-gotab="glossaire">Réviser le glossaire<span class="arrow">→</span></button>
+        <button class="homelink" data-gotab="synthese">Lire la note de synthèse<span class="arrow">→</span></button>
+        <button class="homelink" data-gotab="marche">Contexte marché du moment<span class="arrow">→</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 1 : PROFIL & HYPOTHESES -->
+  <div class="tab-panel" id="tab-profil">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3.2-6 7-6s7 2.4 7 6"/></svg>Profil de départ &amp; hypothèses de risque</h2></div>
+
+    <div class="panel">
+      <div class="field">
+        <label>Valeur totale du patrimoine du client</label>
+        <input class="money-input" type="text" inputmode="numeric" id="patrimoineTotal" value="10 000 000">
+        <span class="hint">en euros</span>
+      </div>
+      <div class="field">
+        <label>Valeur de l'entreprise principale (celle qu'il a créée)</label>
+        <input class="money-input" type="text" inputmode="numeric" id="valeurEntreprise" value="9 000 000">
+        <div class="hint">Concentration actuelle : <strong id="concLabel">90%</strong> du patrimoine total dans un seul actif</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="field">
+        <label>Scénario de marché</label>
+        <div class="toggle-row" id="scenarioBtns">
+          <button data-sc="pessimiste">Pessimiste</button>
+          <button data-sc="central" class="active">Central</button>
+          <button data-sc="optimiste">Optimiste</button>
+        </div>
+        <div class="hint">Fait varier les <strong>rendements attendus</strong> de tous les actifs (les volatilités, considérées plus structurelles, restent inchangées). Utile pour montrer à un client qu'un portefeuille diversifié reste mieux protégé que l'entreprise seule, y compris dans un scénario dégradé.</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="field">
+        <label>Volatilité estimée de l'entreprise (actif non coté, peu diversifié)</label>
+        <div class="range-row"><input type="range" id="volEntreprise" min="15" max="55" value="35"><span class="val" id="volEntrepriseVal">35%</span></div>
+        <div class="hint">Une entreprise non cotée concentrée sur un seul métier/marché est généralement bien plus volatile qu'un portefeuille diversifié.</div>
+      </div>
+      <div class="field">
+        <label>Rendement annuel attendu de l'entreprise (scénario central)</label>
+        <div class="range-row"><input type="range" id="retEntreprise" min="0" max="30" value="11"><span class="val" id="retEntrepriseVal">11%</span></div>
+        <div class="hint">Prime de risque entrepreneuriale - hypothèse pédagogique, à ajuster selon le secteur réel.</div>
+      </div>
+      <div class="field">
+        <label>Volatilité du reste du patrimoine (déjà détenu, hors entreprise)</label>
+        <div class="range-row"><input type="range" id="volReste" min="2" max="25" value="10"><span class="val" id="volResteVal">10%</span></div>
+      </div>
+      <div class="field">
+        <label>Rendement annuel attendu du reste du patrimoine (scénario central)</label>
+        <div class="range-row"><input type="range" id="retReste" min="0" max="12" value="5"><span class="val" id="retResteVal">5%</span></div>
+      </div>
+      <div class="field">
+        <label>Corrélation entre l'entreprise et le reste du patrimoine</label>
+        <div class="range-row"><input type="range" id="correlAvant" min="-100" max="100" value="10"><span class="val" id="correlAvantVal">0,10</span></div>
+        <div class="hint">Souvent faible : l'entreprise d'un entrepreneur évolue sur son propre secteur, peu lié aux marchés financiers globaux.</div>
+      </div>
+      <div class="field">
+        <label>Taux sans risque de référence</label>
+        <div class="range-row"><input type="range" id="tauxSansRisque" min="0" max="6" value="5"><span class="val" id="tauxSansRisqueVal">5%</span></div>
+        <div class="hint">Sert de référence pour le ratio de Sharpe - aligné sur l'OAT France 10 ans (≈4,7% début décembre 2026, cf. onglet Contexte marché).</div>
+      </div>
+      <div class="formula"><span class="label">Formule - variance d'un portefeuille à 2 actifs</span>σ²(portefeuille) = w1²σ1² + w2²σ2² + 2·w1·w2·ρ·σ1·σ2</div>
+      <div class="callout" id="calcAvantDetail"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2 : ALLOCATION -->
+  <div class="tab-panel" id="tab-alloc">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 2v10l7 4"/><circle cx="12" cy="12" r="10"/></svg>Stratégie cible de diversification</h2></div>
+    <div class="panel">
+      <div class="field">
+        <label>Part de l'entreprise à sortir (cash-out progressif)</label>
+        <div class="range-row"><input type="range" id="cashout" min="0" max="90" value="60"><span class="val" id="cashoutVal">60%</span></div>
+        <div class="hint">Le client garde le reste en direct dans son entreprise ; le montant sorti est réinvesti selon l'allocation ci-dessous.</div>
+      </div>
+      <div class="field">
+        <label>Profil d'allocation du montant diversifié</label>
+        <div class="toggle-row">
+          <button data-profile="prudent">Prudent</button>
+          <button data-profile="equilibre" class="active">Équilibré (réf. Baromètre EY/AFFO)</button>
+          <button data-profile="dynamique">Dynamique</button>
+        </div>
+        <div class="hint">Le profil « équilibré » reprend les proportions du Baromètre EY/AFFO des family offices : PE 34%, Actions 23%, Immobilier 16%, Obligations 12%, reste en liquidités.</div>
+      </div>
+      <div id="allocRows"></div>
+      <div class="alloc-sum" id="allocSum">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        Total toujours ajusté à 100% - déplace un curseur, les autres se rééquilibrent automatiquement
+      </div>
+      <div class="field nested" style="margin-top:18px;">
+        <label>Dont part en participations directes / club deal (dans l'enveloppe Private Equity)</label>
+        <div class="range-row"><input type="range" id="clubDealShare" min="0" max="100" value="30"><span class="val" id="clubDealShareVal">30%</span></div>
+        <div class="hint">Contrairement à un fonds de PE classique (diversifié sur 15-70 sociétés), une participation directe ou un club deal concentre le risque sur une poignée de lignes - volatilité et rendement attendu plus élevés, mais plus de contrôle et pas de frais de gestion de fonds.</div>
+      </div>
+      <div class="field" style="margin-top:18px;">
+        <label>Corrélation moyenne entre classes d'actifs diversifiées</label>
+        <div class="range-row"><input type="range" id="correlApres" min="0" max="80" value="25"><span class="val" id="correlApresVal">0,25</span></div>
+      </div>
+      <div class="formula"><span class="label">Généralisation à N actifs (corrélation constante ρ)</span>σ²(portefeuille) = Σ wᵢ²σᵢ² + Σᵢ≠ⱼ wᵢ·wⱼ·ρ·σᵢ·σⱼ</div>
+    </div>
+  </div>
+
+  <!-- TAB 3 : RESULTATS -->
+  <div class="tab-panel" id="tab-resultats">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 19V9M12 19V4M20 19v-6"/></svg>Avant / après - le résultat</h2></div>
+
+    <div class="compare-grid">
+      <div class="pie-card">
+        <h3>Avant diversification</h3>
+        <div class="pie" id="pieAvant"></div>
+        <div class="legend" id="legendAvant"></div>
+        <div class="gauge-svg mini-gauge" id="gaugeVolAvant"></div>
+        <div class="vol-badge"><div class="num" id="volAvantNum">—</div><div class="lbl">Volatilité du portefeuille</div></div>
+      </div>
+      <div class="pie-card">
+        <h3>Après diversification</h3>
+        <div class="pie" id="pieApres"></div>
+        <div class="legend" id="legendApres"></div>
+        <div class="gauge-svg mini-gauge" id="gaugeVolApres"></div>
+        <div class="vol-badge"><div class="num" id="volApresNum">—</div><div class="lbl">Volatilité du portefeuille</div></div>
+      </div>
+    </div>
+
+    <div class="result-banner no-print"><div class="big" id="reductionPct">—</div><p id="reductionText"></p></div>
+
+    <div class="callout warn no-print">
+      <strong>Précision méthodologique :</strong> cet outil est pédagogique - les volatilités, rendements et corrélations sont des hypothèses illustratives, et le modèle à corrélation constante simplifie une vraie matrice de covariance. L'objectif n'est pas de produire un chiffre de risque exact, mais de <strong>rendre visible et quantifiable</strong> l'intuition centrale du métier de family office : réduire la dépendance à un actif unique réduit mécaniquement le risque du patrimoine global.
+    </div>
+
+    <div class="panel">
+      <h2 class="sub-h"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 15h3"/></svg>Comparaison des 3 profils d'allocation <span class="step-sub">À paramètres de cash-out et de corrélation identiques</span></h2>
+      <table class="compare-table" id="profileCompareTable"></table>
+      <div class="hint" style="margin-top:4px;">La ligne surlignée correspond au profil actuellement sélectionné dans l'onglet « Allocation cible ».</div>
+    </div>
+
+    <div class="panel">
+      <h2 class="sub-h"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg>Revenu passif généré <span class="step-sub">L'argument le plus parlant pour un client entrepreneur</span></h2>
+      <p class="hint">Une entreprise non cotée ne verse généralement rien à son dirigeant tant qu'il ne la vend pas - tout est illiquide. Une allocation diversifiée génère un revenu régulier (coupons, loyers, dividendes) sans qu'il soit nécessaire de céder quoi que ce soit.</p>
+      <div class="field">
+        <label>Taux de distribution annuel versé par l'entreprise (dividende)</label>
+        <div class="range-row"><input type="range" id="divEntreprise" min="0" max="10" value="0"><span class="val" id="divEntrepriseVal">0%</span></div>
+      </div>
+      <div class="field">
+        <label>Rendement de distribution du reste du patrimoine déjà détenu</label>
+        <div class="range-row"><input type="range" id="rendResteDistrib" min="0" max="8" value="2"><span class="val" id="rendResteDistribVal">2%</span></div>
+      </div>
+      <div class="metric-grid">
+        <div class="metric-tile"><div class="num" id="revenuAvantAn">—</div><div class="lbl">Revenu passif / an - avant</div></div>
+        <div class="metric-tile"><div class="num" id="revenuAvantMois">—</div><div class="lbl">soit par mois</div></div>
+        <div class="metric-tile"><div class="num" id="revenuApresAn">—</div><div class="lbl">Revenu passif / an - après</div></div>
+        <div class="metric-tile"><div class="num" id="revenuApresMois">—</div><div class="lbl">soit par mois</div></div>
+      </div>
+      <div class="callout result" id="revenuText"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="sub-h"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 17l5-5 4 4 8-8M15 8h5v5"/></svg>Ratio de Sharpe - avant / après <span class="step-sub">Le rendement obtenu par unité de risque pris</span></h2>
+      <div class="formula"><span class="label">Formule</span>Sharpe = (Rendement du portefeuille − Taux sans risque) / Volatilité du portefeuille</div>
+      <div class="metric-grid">
+        <div class="metric-tile"><div class="num" id="retAvantNum">—</div><div class="lbl">Rendement attendu avant</div></div>
+        <div class="metric-tile"><div class="num" id="sharpeAvantNum">—</div><div class="lbl">Sharpe avant</div></div>
+        <div class="metric-tile"><div class="num" id="retApresNum">—</div><div class="lbl">Rendement attendu après</div></div>
+        <div class="metric-tile"><div class="num" id="sharpeApresNum">—</div><div class="lbl">Sharpe après</div></div>
+      </div>
+      <div class="callout result" id="sharpeText"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4 : PROJECTION & SORTIE -->
+  <div class="tab-panel" id="tab-projection">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>Projection temporelle &amp; mécanisme de sortie</h2></div>
+
+    <div class="panel">
+      <h2 class="sub-h">Projection temporelle <span class="step-sub">Même patrimoine, deux trajectoires possibles</span></h2>
+      <div class="field">
+        <label>Horizon de projection</label>
+        <div class="toggle-row" id="horizonBtns">
+          <button data-h="5">5 ans</button><button data-h="10" class="active">10 ans</button><button data-h="15">15 ans</button><button data-h="20">20 ans</button>
+        </div>
+      </div>
+      <table class="compare-table">
+        <tr><th></th><th class="num">Patrimoine aujourd'hui</th><th class="num" id="horizonColHead">Valeur projetée (médiane)</th><th class="num">Bande d'incertitude (±1 écart-type)</th></tr>
+        <tr><td><strong>Avant</strong> (concentré)</td><td class="num" id="projAvantT0">—</td><td class="num" id="projAvantTn">—</td><td class="num" id="projAvantBand">—</td></tr>
+        <tr><td><strong>Après</strong> (diversifié)</td><td class="num" id="projApresT0">—</td><td class="num" id="projApresTn">—</td><td class="num" id="projApresBand">—</td></tr>
+      </table>
+      <div class="callout warn">Approximation illustrative (volatilité × √n), pas une simulation de Monte-Carlo. Le point pédagogique : plus l'horizon est long, plus la bande d'incertitude du scénario concentré s'élargit vite comparée au scénario diversifié.</div>
+      <div class="callout result" id="projTradeoffText"></div>
+    </div>
+
+    <div class="panel">
+      <h2 class="sub-h">Mécanisme de sortie - vendre ou emprunter ? <span class="step-sub">Comment financer le cash-out sans céder le contrôle</span></h2>
+      <div class="field">
+        <label>Taux d'intérêt du financement (crédit lombard / appel d'offres bancaire)</label>
+        <div class="range-row"><input type="range" id="tauxEmprunt" min="1" max="10" value="5"><span class="val" id="tauxEmpruntVal">5%</span></div>
+      </div>
+      <div class="field">
+        <label>Durée du financement</label>
+        <div class="range-row"><input type="range" id="dureeEmprunt" min="3" max="15" value="7"><span class="val" id="dureeEmpruntVal">7 ans</span></div>
+      </div>
+      <table class="compare-table">
+        <tr><th>Option</th><th class="num">Montant mobilisé</th><th class="num">Coût sur la durée</th><th>Ce qu'on garde / perd</th></tr>
+        <tr id="rowVente"><td><strong>A - Céder une part du capital</strong></td><td class="num" id="venteMontant">—</td><td class="num" id="venteCout">—</td><td>Dilution définitive, perte de gouvernance sur la part cédée</td></tr>
+        <tr id="rowEmprunt"><td><strong>B - Emprunter (nantissement)</strong></td><td class="num" id="empruntMontant">—</td><td class="num" id="empruntCout">—</td><td>100% du capital conservé, mais charge d'intérêts et nantissement à honorer</td></tr>
+      </table>
+      <div class="callout" id="sortieText"></div>
+      <div class="formula"><span class="label">Formule - annuité constante (coût de l'emprunt)</span>Mensualité = C × [i / (1 − (1+i)^(−n))]</div>
+    </div>
+  </div>
+
+  <!-- TAB 5 : FISCAL -->
+  <div class="tab-panel" id="tab-fiscal">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M12 2l9 4.5V12c0 5-3.8 8.7-9 10-5.2-1.3-9-5-9-10V6.5z"/></svg>Volet fiscal - apport-cession (art. 150-0 B ter)</h2></div>
+    <div class="panel">
+      <div class="field">
+        <label>Plus-value latente estimée (en % du montant cédé)</label>
+        <div class="range-row"><input type="range" id="plusValuePct" min="0" max="100" value="70"><span class="val" id="plusValuePctVal">70%</span></div>
+        <div class="hint">Typiquement élevée pour un fondateur : la valeur comptable d'origine des titres est souvent très faible comparée au prix de cession.</div>
+      </div>
+      <table class="compare-table">
+        <tr><th>Scénario</th><th class="num">Impôt immédiat (flat tax 30%)</th><th class="num">Net disponible à réinvestir</th><th>Condition</th></tr>
+        <tr><td><strong>Cession directe</strong></td><td class="num" id="impotDirect">—</td><td class="num" id="netDirect">—</td><td>Aucune - mais taxation immédiate</td></tr>
+        <tr><td><strong>Apport-cession (150-0 B ter)</strong></td><td class="num" id="impotApportCession">0 €</td><td class="num" id="netApportCession">—</td><td>Réinvestir ≥ 60% du prix de cession dans une activité économique éligible, sous 2 ans</td></tr>
+      </table>
+      <div class="callout warn">Le 150-0 B ter permet un <strong>report</strong> d'imposition (pas une exonération) : l'impôt reste dû plus tard, sauf respect continu des conditions de réinvestissement. Un cas réel nécessite toujours l'avis d'un avocat fiscaliste, ce que VAULT coordonne via son volet « Ingénierie Patrimoniale et Structuration ».</div>
+    </div>
+  </div>
+
+  <!-- TAB 6 : GLOSSAIRE -->
+  <div class="tab-panel" id="tab-glossaire">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-3"/></svg>Glossaire <span class="step-sub">Les notions clés du diagnostic patrimonial - recherche instantanée</span></h2></div>
+    <div class="side-layout">
+      <nav class="side-nav" id="glossNav"></nav>
+      <div class="side-content">
+        <input class="gloss-search" id="glossSearch" type="text" placeholder="Rechercher un terme (ex : TVPI, CAPM, dry powder…)">
+        <div id="glossList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 7 : SYNTHESE -->
+  <div class="tab-panel" id="tab-synthese">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><path d="M9 3h6l1 3h3v15H5V6h3z"/><path d="M9 11h6M9 15h6"/></svg>Note de synthèse <span class="step-sub">Le mémo prêt à être présenté ou imprimé</span></h2></div>
+    <button class="print-btn no-print" id="printBtn">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6z"/></svg>
+      Imprimer / Exporter en PDF
+    </button>
+    <div class="memo-box" id="memoBox"></div>
+  </div>
+
+  <!-- TAB 8 : CONTEXTE MARCHE -->
+  <div class="tab-panel" id="tab-marche">
+    <div class="section-head"><h2><svg viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20 15 15 0 010-20z"/></svg>Contexte marché - décembre 2026 <span class="step-sub">Repères d'actualité pour situer le diagnostic au-delà des seuls chiffres du simulateur</span></h2></div>
+    <div class="side-layout">
+      <nav class="side-nav" id="marcheNav"></nav>
+      <div class="side-content">
+        <div id="marcheContent"></div>
+        <div class="market-date">Dernière mise à jour du contexte : 9 décembre 2026 - à actualiser régulièrement, les chiffres de marché évoluent vite.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="no-print">Simulateur de diversification patrimoniale - Antonin Desmazures · décembre 2026</footer>
+
+<!-- Visite guidée : carte flottante non modale -->
+<div id="tourBar" class="no-print">
+  <div class="tour-card">
+    <div class="tour-card-module" id="tourModule"></div>
+    <div class="tour-card-top">
+      <span id="tourStepLabel">Étape 1 / 9</span>
+      <button type="button" id="tourQuitter">Quitter <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M1.5 1.5l8 8M9.5 1.5l-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+    </div>
+    <h4 id="tourTitle"></h4>
+    <p id="tourText"></p>
+    <div class="tour-nav">
+      <button type="button" class="prev" id="tourPrev" aria-label="Étape précédente">←</button>
+      <div class="tour-dots"><div class="tour-dots-fill" id="tourDotsFill"></div></div>
+      <button type="button" class="next" id="tourNext"><span id="tourNextLabel">Suivant</span> →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ASSET_COLORS = {
+  entreprise: '#23201c', pe_fonds: '#8c7355', pe_direct: '#6e5a41',
+  actions: '#5f6b5f', immobilier: '#a3907a', obligations: '#c9bfa5',
+  monetaire: '#e0d8c3', reste: '#ece4d3'
+};
+const ASSET_LABELS = {
+  entreprise: 'Entreprise (résiduel)', pe_fonds: 'Private Equity - fonds', pe_direct: 'Private Equity - club deal',
+  actions: 'Actions cotées', immobilier: 'Immobilier', obligations: 'Obligations',
+  monetaire: 'Monétaire / liquidités', reste: 'Reste du patrimoine (déjà détenu)'
+};
+const ASSET_VOL_BASE = { pe_fonds: 0.22, pe_direct: 0.30, actions: 0.18, immobilier: 0.09, obligations: 0.05, monetaire: 0.01 };
+const ASSET_RET_BASE = { pe_fonds: 0.13, pe_direct: 0.16, actions: 0.095, immobilier: 0.055, obligations: 0.032, monetaire: 0.022 };
+const ASSET_YIELD = { pe_fonds: 0.02, pe_direct: 0.01, actions: 0.025, immobilier: 0.045, obligations: 0.04, monetaire: 0.02 };
+const SCENARIO_MULT = { pessimiste: 0.55, central: 1, optimiste: 1.35 };
+const SCENARIO_LABELS = { pessimiste: 'pessimiste', central: 'central', optimiste: 'optimiste' };
+let currentScenario = 'central';
+
+const PROFILES = {
+  prudent:    { pe: 15, actions: 15, immobilier: 20, obligations: 35, monetaire: 15 },
+  equilibre:  { pe: 34, actions: 23, immobilier: 16, obligations: 12, monetaire: 15 },
+  dynamique:  { pe: 45, actions: 30, immobilier: 10, obligations: 10, monetaire: 5 }
+};
+const PROFILE_LABELS = { prudent: 'Prudent', equilibre: 'Équilibré', dynamique: 'Dynamique' };
+let currentProfile = 'equilibre';
+let allocValues = {...PROFILES.equilibre};
+let horizon = 10;
+
+function fmtEur(n) { return new Intl.NumberFormat('fr-FR', {maximumFractionDigits:0}).format(Math.round(n)) + ' €'; }
+function fmtPct(n, d=1) { return n.toLocaleString('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d}) + '%'; }
+function val(id) { return document.getElementById(id).value; }
+function parseMoney(str) { return parseFloat(String(str).replace(/[^\d.-]/g, '')) || 0; }
+function num(id) { return parseMoney(document.getElementById(id).value); }
+
+// --- Money input masking (thousand separators as you type) ---
+function attachMoneyMask(input) {
+  input.addEventListener('input', () => {
+    const raw = input.value.replace(/[^\d]/g, '');
+    const n = raw ? parseInt(raw, 10) : 0;
+    const cursorFromEnd = input.value.length - input.selectionStart;
+    input.value = n ? new Intl.NumberFormat('fr-FR').format(n) : '';
+    const pos = Math.max(0, input.value.length - cursorFromEnd);
+    input.setSelectionRange(pos, pos);
+    compute();
+  });
+}
+['patrimoineTotal','valeurEntreprise'].forEach(id => attachMoneyMask(document.getElementById(id)));
+
+// --- Scenario toggle ---
+document.querySelectorAll('#scenarioBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#scenarioBtns button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentScenario = btn.dataset.sc;
+    compute();
+  });
+});
+
+// --- Allocation sliders that always sum to 100 ---
+function buildAllocRows() {
+  const container = document.getElementById('allocRows');
+  container.innerHTML = '';
+  ['pe','actions','immobilier','obligations','monetaire'].forEach(key => {
+    const row = document.createElement('div');
+    row.className = 'alloc-row';
+    const color = key === 'pe' ? ASSET_COLORS.pe_fonds : ASSET_COLORS[key];
+    const label = key === 'pe' ? 'Private Equity (total)' : ASSET_LABELS[key];
+    row.innerHTML = `
+      <div><span class="swatch" style="background:${color}"></span>${label}</div>
+      <input type="range" min="0" max="100" value="${Math.round(allocValues[key])}" data-key="${key}" class="allocSlider">
+      <div style="text-align:right;font-weight:700;" id="allocNum_${key}">${Math.round(allocValues[key])}%</div>
+    `;
+    container.appendChild(row);
+  });
+  document.querySelectorAll('.allocSlider').forEach(s => {
+    s.addEventListener('input', (e) => {
+      setAlloc(e.target.dataset.key, parseInt(e.target.value, 10));
+      syncAllocUI();
+      compute();
+    });
+  });
+}
+
+function setAlloc(changedKey, rawValue) {
+  const newVal = Math.max(0, Math.min(100, rawValue));
+  const keys = Object.keys(allocValues);
+  const otherKeys = keys.filter(k => k !== changedKey);
+  const oldVal = allocValues[changedKey];
+  const delta = newVal - oldVal;
+  const sumOthers = otherKeys.reduce((a,k) => a + allocValues[k], 0);
+  if (sumOthers <= 0.0001) {
+    const share = -delta / otherKeys.length;
+    otherKeys.forEach(k => { allocValues[k] = Math.max(0, allocValues[k] + share); });
+  } else {
+    otherKeys.forEach(k => {
+      const proportion = allocValues[k] / sumOthers;
+      allocValues[k] = Math.max(0, allocValues[k] - delta * proportion);
+    });
+  }
+  allocValues[changedKey] = newVal;
+  normalizeIntegers();
+}
+
+function normalizeIntegers() {
+  const keys = Object.keys(allocValues);
+  const floors = {};
+  let sumFloors = 0;
+  keys.forEach(k => { floors[k] = Math.floor(allocValues[k]); sumFloors += floors[k]; });
+  let remainder = 100 - sumFloors;
+  const fracSorted = keys.slice().sort((a,b) => (allocValues[b]-floors[b]) - (allocValues[a]-floors[a]));
+  let i = 0;
+  while (remainder > 0 && i < fracSorted.length) { floors[fracSorted[i]] += 1; remainder--; i++; }
+  keys.forEach(k => { allocValues[k] = floors[k]; });
+}
+
+function syncAllocUI() {
+  Object.keys(allocValues).forEach(k => {
+    const slider = document.querySelector(`.allocSlider[data-key="${k}"]`);
+    const numEl = document.getElementById('allocNum_' + k);
+    if (slider) slider.value = allocValues[k];
+    if (numEl) numEl.textContent = allocValues[k] + '%';
+  });
+}
+
+document.querySelectorAll('.toggle-row button[data-profile]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.toggle-row button[data-profile]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentProfile = btn.dataset.profile;
+    allocValues = {...PROFILES[currentProfile]};
+    normalizeIntegers();
+    buildAllocRows();
+    compute();
+  });
+});
+document.querySelectorAll('#horizonBtns button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#horizonBtns button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    horizon = parseInt(btn.dataset.h);
+    compute();
+  });
+});
+
+// --- Tabs : nav groupée en catégories (comme GLP / Beelong), avec sous-menus déroulants ---
+const TAB_LABELS = {
+  accueil: 'Vue d\'ensemble', profil: 'Profil & hypothèses', alloc: 'Allocation cible',
+  resultats: 'Résultats', projection: 'Projection & sortie', fiscal: 'Fiscalité',
+  glossaire: 'Glossaire', synthese: 'Synthèse', marche: 'Contexte marché'
+};
+const NAV_CATEGORIES = [
+  { id: 'accueil', label: 'Accueil', tabs: ['accueil'] },
+  { id: 'diagnostic', label: 'Diagnostic', tabs: ['profil', 'alloc'] },
+  { id: 'analyse', label: 'Analyse', tabs: ['resultats', 'projection', 'fiscal'] },
+  { id: 'ressources', label: 'Ressources', tabs: ['glossaire', 'marche'] },
+  { id: 'synthese', label: 'Synthèse', tabs: ['synthese'] }
+];
+function categoryOf(tab) { return NAV_CATEGORIES.find(c => c.tabs.includes(tab)) || NAV_CATEGORIES[0]; }
+const CHEV_SVG = '<svg class="chev" width="9" height="9" viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let currentTab = 'accueil';
+function renderNav() {
+  const bar = document.getElementById('tabBar');
+  bar.innerHTML = '';
+  NAV_CATEGORIES.forEach(cat => {
+    const item = document.createElement('div');
+    item.className = 'navitem';
+    item.addEventListener('mouseenter', () => {
+      document.querySelectorAll('.navitem').forEach(n => { if (n !== item) n.classList.remove('open'); });
+    });
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tab-btn' + (categoryOf(currentTab).id === cat.id ? ' active' : '');
+    btn.innerHTML = cat.label + (cat.tabs.length > 1 ? CHEV_SVG : '');
+    btn.addEventListener('click', (e) => {
+      if (cat.tabs.length <= 1) { switchTab(cat.tabs[0]); return; }
+      e.stopPropagation();
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.navitem.open').forEach(n => n.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+    item.appendChild(btn);
+    if (cat.tabs.length > 1) {
+      const drop = document.createElement('div');
+      drop.className = 'navdrop';
+      cat.tabs.forEach(tid => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = tid === currentTab ? 'active' : '';
+        b.textContent = TAB_LABELS[tid];
+        b.addEventListener('click', () => switchTab(tid));
+        drop.appendChild(b);
+      });
+      item.appendChild(drop);
+    }
+    bar.appendChild(item);
+  });
+}
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.navitem')) document.querySelectorAll('.navitem.open').forEach(n => n.classList.remove('open'));
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.querySelectorAll('.navitem.open').forEach(n => n.classList.remove('open'));
+});
+document.querySelectorAll('[data-gotab]').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.gotab));
+});
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+  const bc = document.getElementById('breadcrumbCurrent');
+  if (bc) bc.textContent = TAB_LABELS[tab] || tab;
+  renderNav();
+  // La page de garde (héro plein écran) ne se justifie que sur l'accueil : ailleurs elle
+  // repasse au gabarit compact pour ne pas pousser le contenu de travail hors champ.
+  document.querySelector('header')?.classList.toggle('hero-compact', tab !== 'accueil');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+renderNav();
+document.getElementById('heroCta')?.addEventListener('click', () => switchTab('profil'));
+document.getElementById('heroCtaPreset')?.addEventListener('click', () => {
+  const btn = document.getElementById('presetBtn');
+  if (!btn) return;
+  let opened = false;
+  const openOnce = () => { if (opened) return; opened = true; btn.click(); };
+  window.addEventListener('scrollend', openOnce, { once: true });
+  setTimeout(openOnce, 700); // filet de sécurité si 'scrollend' n'est pas supporté
+  btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+document.getElementById('logoHome')?.addEventListener('click', () => switchTab('accueil'));
+
+// --- Guided tour FAB : apparition différée + pulse, fermeture possible ---
+let tourFabShowTimer = null;
+(function initTourFab() {
+  const wrap = document.getElementById('tourFabWrap');
+  const closeBtn = document.getElementById('tourFabClose');
+  if (!wrap) return;
+  tourFabShowTimer = setTimeout(() => {
+    wrap.classList.add('visible');
+    setTimeout(() => wrap.classList.add('pulse'), 300);
+  }, 1400);
+  closeBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    clearTimeout(tourFabShowTimer);
+    wrap.classList.remove('visible', 'pulse');
+  });
+})();
+
+// --- Gauges (cadrans) : jauge semi-circulaire en SVG, sans dépendance externe ---
+function gaugeSVG(opts) {
+  const size = opts.size || 150;
+  const strokeW = opts.strokeW || 13;
+  const r = size/2 - strokeW - 2;
+  const cx = size/2;
+  const cy = r + strokeW/2 + 2;
+  const h = cy + strokeW/2 + 3;
+  function pt(t) {
+    const angle = Math.PI - t*Math.PI;
+    return { x: cx + r*Math.cos(angle), y: cy - r*Math.sin(angle) };
+  }
+  function arcPath(t0, t1) {
+    const p0 = pt(t0), p1 = pt(t1);
+    return `M ${p0.x.toFixed(2)} ${p0.y.toFixed(2)} A ${r} ${r} 0 0 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)}`;
+  }
+  const t = Math.max(0.002, Math.min(0.998, opts.pct/100));
+  const needle = pt(t);
+  return `<svg viewBox="0 0 ${size} ${h}" width="${size}" height="${h}">` +
+    `<path d="${arcPath(0,1)}" fill="none" stroke="${opts.trackColor || '#ddd2bb'}" stroke-width="${strokeW}" stroke-linecap="round"/>` +
+    `<path d="${arcPath(0,t)}" fill="none" stroke="${opts.color || '#8c7355'}" stroke-width="${strokeW}" stroke-linecap="round"/>` +
+    `<line x1="${cx}" y1="${cy}" x2="${needle.x.toFixed(2)}" y2="${needle.y.toFixed(2)}" stroke="#23201c" stroke-width="2.5" stroke-linecap="round"/>` +
+    `<circle cx="${cx}" cy="${cy}" r="5" fill="#23201c"/>` +
+  `</svg>`;
+}
+function gaugeColor(pct, goodBelow) {
+  // pct: 0-100 position on the gauge. goodBelow=true → low value is good (ex: volatilité, concentration).
+  const good = goodBelow ? pct < 55 : pct > 45;
+  const bad = goodBelow ? pct > 78 : pct < 22;
+  if (good) return getComputedStyle(document.documentElement).getPropertyValue('--good').trim() || '#3f6e52';
+  if (bad) return getComputedStyle(document.documentElement).getPropertyValue('--bad').trim() || '#9c4a3f';
+  return getComputedStyle(document.documentElement).getPropertyValue('--amber').trim() || '#b8903f';
+}
+function setGauge(svgId, valId, pct, displayText, goodBelow) {
+  const svgEl = document.getElementById(svgId);
+  const valEl = document.getElementById(valId);
+  if (svgEl) svgEl.innerHTML = gaugeSVG({ pct: Math.max(0, Math.min(100, pct)), color: gaugeColor(pct, goodBelow) });
+  if (valEl) valEl.textContent = displayText;
+}
+
+function conicGradient(segments) {
+  let acc = 0;
+  const parts = segments.map(s => { const start = acc; acc += s.pct; return `${s.color} ${start}% ${acc}%`; });
+  return `conic-gradient(${parts.join(', ')})`;
+}
+function renderLegend(elId, segments) {
+  const el = document.getElementById(elId);
+  el.innerHTML = segments.filter(s => s.pct > 0.3).map(s =>
+    `<div><span class="swatch" style="background:${s.color}"></span>${s.label} - ${fmtPct(s.pct,1)}</div>`
+  ).join('');
+}
+function annuite(C, i, n) { if (i === 0) return C / n; return C * (i / (1 - Math.pow(1+i, -n))); }
+
+// --- Reusable portfolio math, used both for the selected profile and the 3-profile comparison table ---
+function portfolioStats(allocObj, p) {
+  const entrepriseResiduelWeight = (p.conc/100) * (1 - p.cashoutPct/100);
+  const diversifiedWeight = (p.conc/100) * (p.cashoutPct/100);
+  const resteWeight = 1 - p.conc/100;
+  const sumAlloc = Object.values(allocObj).reduce((a,b)=>a+b,0);
+  const weights = { entreprise: entrepriseResiduelWeight, reste: resteWeight };
+  ['actions','immobilier','obligations','monetaire'].forEach(k => {
+    weights[k] = diversifiedWeight * (sumAlloc > 0 ? allocObj[k]/sumAlloc : 0);
+  });
+  const peShare = sumAlloc > 0 ? allocObj.pe/sumAlloc : 0;
+  const peWeight = diversifiedWeight * peShare;
+  weights.pe_fonds = peWeight * (1 - p.clubDealShare);
+  weights.pe_direct = peWeight * p.clubDealShare;
+  const keys = Object.keys(weights).filter(k => weights[k] > 0.0001);
+  let variance = 0;
+  keys.forEach(k => { variance += weights[k]*weights[k]*p.vols[k]*p.vols[k]; });
+  for (let i=0;i<keys.length;i++) {
+    for (let j=0;j<keys.length;j++) {
+      if (i!==j) variance += weights[keys[i]]*weights[keys[j]]*p.correlApres*p.vols[keys[i]]*p.vols[keys[j]];
+    }
+  }
+  const vol = Math.sqrt(Math.max(variance,0));
+  const ret = keys.reduce((a,k) => a + weights[k]*p.rets[k], 0);
+  const sharpe = vol > 0 ? (ret - p.tauxSansRisque)/vol : 0;
+  const revenu = keys.reduce((a,k) => a + weights[k]*p.patrimoineTotal*(p.yields[k]||0), 0);
+  return { weights, keys, vol, ret, sharpe, revenu };
+}
+
+function renderProfileCompare(ctxP) {
+  let rows = `<tr><th>Profil</th><th class="num">Volatilité</th><th class="num">Rendement attendu</th><th class="num">Sharpe</th><th class="num">Revenu passif / an</th></tr>`;
+  Object.keys(PROFILES).forEach(key => {
+    const s = portfolioStats(PROFILES[key], ctxP);
+    const win = key === currentProfile;
+    rows += `<tr class="${win ? 'win' : ''}"><td><strong>${PROFILE_LABELS[key]}</strong>${win ? ' (sélectionné)' : ''}</td><td class="num">${fmtPct(s.vol*100,1)}</td><td class="num">${fmtPct(s.ret*100,1)}</td><td class="num">${s.sharpe.toFixed(2)}</td><td class="num">${fmtEur(s.revenu)}</td></tr>`;
+  });
+  document.getElementById('profileCompareTable').innerHTML = rows;
+}
+
+function compute() {
+  const patrimoineTotal = num('patrimoineTotal');
+  const valeurEntreprise = num('valeurEntreprise');
+  const conc = patrimoineTotal > 0 ? (valeurEntreprise / patrimoineTotal) * 100 : 0;
+  document.getElementById('concLabel').textContent = fmtPct(conc, 0);
+  document.getElementById('execConc').textContent = fmtPct(conc, 0);
+
+  const scMult = SCENARIO_MULT[currentScenario];
+  const volEnt = parseInt(val('volEntreprise')) / 100;
+  const retEnt = (parseInt(val('retEntreprise')) / 100) * scMult;
+  const volReste = parseInt(val('volReste')) / 100;
+  const retReste = (parseInt(val('retReste')) / 100) * scMult;
+  const correlAvant = parseInt(val('correlAvant')) / 100;
+  const tauxSansRisque = parseInt(val('tauxSansRisque')) / 100;
+  document.getElementById('volEntrepriseVal').textContent = fmtPct(volEnt*100, 0);
+  document.getElementById('retEntrepriseVal').textContent = fmtPct((parseInt(val('retEntreprise'))), 0);
+  document.getElementById('volResteVal').textContent = fmtPct(volReste*100, 0);
+  document.getElementById('retResteVal').textContent = fmtPct((parseInt(val('retReste'))), 0);
+  document.getElementById('correlAvantVal').textContent = correlAvant.toFixed(2).replace('.',',');
+  document.getElementById('tauxSansRisqueVal').textContent = fmtPct(tauxSansRisque*100, 0);
+
+  const w1 = conc/100;
+  const w2 = 1 - w1;
+  const varAvant = w1*w1*volEnt*volEnt + w2*w2*volReste*volReste + 2*w1*w2*correlAvant*volEnt*volReste;
+  const volAvant = Math.sqrt(Math.max(varAvant,0));
+  const retAvant = w1*retEnt + w2*retReste;
+
+  document.getElementById('calcAvantDetail').innerHTML =
+    `<strong>Calcul :</strong> w1=${fmtPct(w1*100,0)} (entreprise), w2=${fmtPct(w2*100,0)} (reste), σ1=${fmtPct(volEnt*100,0)}, σ2=${fmtPct(volReste*100,0)}, ρ=${correlAvant.toFixed(2)}<br>` +
+    `σ²= ${w1.toFixed(2)}²×${volEnt.toFixed(2)}² + ${w2.toFixed(2)}²×${volReste.toFixed(2)}² + 2×${w1.toFixed(2)}×${w2.toFixed(2)}×${correlAvant.toFixed(2)}×${volEnt.toFixed(2)}×${volReste.toFixed(2)} = ${varAvant.toFixed(4)}<br>` +
+    `<strong>σ = √${varAvant.toFixed(4)} ≈ ${fmtPct(volAvant*100,1)}</strong> (scénario ${SCENARIO_LABELS[currentScenario]})`;
+
+  const pieAvantSegs = [
+    {label: ASSET_LABELS.entreprise, color: ASSET_COLORS.entreprise, pct: conc},
+    {label: ASSET_LABELS.reste, color: ASSET_COLORS.reste, pct: 100-conc}
+  ];
+  document.getElementById('pieAvant').style.background = conicGradient(pieAvantSegs);
+  renderLegend('legendAvant', pieAvantSegs);
+  document.getElementById('volAvantNum').textContent = fmtPct(volAvant*100,1);
+
+  const cashoutPct = parseInt(val('cashout'));
+  document.getElementById('cashoutVal').textContent = cashoutPct + '%';
+  const clubDealShare = parseInt(val('clubDealShare')) / 100;
+  document.getElementById('clubDealShareVal').textContent = fmtPct(clubDealShare*100, 0);
+  const correlApres = parseInt(val('correlApres'))/100;
+  document.getElementById('correlApresVal').textContent = correlApres.toFixed(2).replace('.',',');
+
+  const vols = {...ASSET_VOL_BASE, entreprise: volEnt, reste: volReste};
+  const retsBase = {...ASSET_RET_BASE};
+  const rets = { entreprise: retEnt, reste: retReste };
+  Object.keys(retsBase).forEach(k => { rets[k] = retsBase[k] * scMult; });
+  const yields = {...ASSET_YIELD, entreprise: parseInt(val('divEntreprise'))/100, reste: parseInt(val('rendResteDistrib'))/100};
+
+  const ctxP = { conc, cashoutPct, clubDealShare, correlApres, vols, rets, yields, patrimoineTotal, tauxSansRisque };
+  const statsApres = portfolioStats(allocValues, ctxP);
+  const { weights, keys, vol: volApres, ret: retApres, sharpe: sharpeApres, revenu: revenuApres } = statsApres;
+
+  const pieApresSegs = keys.map(k => ({ label: ASSET_LABELS[k], color: ASSET_COLORS[k], pct: weights[k]*100 }));
+  document.getElementById('pieApres').style.background = conicGradient(pieApresSegs);
+  renderLegend('legendApres', pieApresSegs);
+  document.getElementById('volApresNum').textContent = fmtPct(volApres*100,1);
+
+  renderProfileCompare(ctxP);
+
+  const reduction = volAvant > 0 ? ((volAvant - volApres)/volAvant)*100 : 0;
+  document.getElementById('reductionPct').textContent = (reduction>=0?'−':'+') + fmtPct(Math.abs(reduction),0);
+  document.getElementById('reductionText').innerHTML =
+    `La volatilité du patrimoine passe de <strong>${fmtPct(volAvant*100,1)}</strong> à <strong>${fmtPct(volApres*100,1)}</strong> en sortant ${cashoutPct}% de la valeur de l'entreprise (soit ${fmtEur(valeurEntreprise*cashoutPct/100)}) vers une allocation diversifiée profil « ${PROFILE_LABELS[currentProfile]} » (scénario de marché ${SCENARIO_LABELS[currentScenario]}). ` +
+    `Le patrimoine total reste le même, mais sa dépendance à un actif unique - et donc son risque - diminue nettement : c'est exactement le rôle qu'un family office comme VAULT joue auprès d'un entrepreneur dont la richesse est née d'une seule entreprise.`;
+
+  document.getElementById('execVolAvant').textContent = fmtPct(volAvant*100,1);
+  document.getElementById('execVolApres').textContent = fmtPct(volApres*100,1);
+  document.getElementById('execReduction').textContent = (reduction>=0?'−':'+') + fmtPct(Math.abs(reduction),0);
+
+  // --- Cadrans (gauges) : vue d'ensemble + mini-jauges avant/après ---
+  setGauge('gaugeConc', 'gaugeConcVal', conc, fmtPct(conc,0), true);
+  const scaleVol = 0.30, scaleSharpe = 1.2;
+  setGauge('gaugeVol', 'gaugeVolVal', Math.min(100,(volApres/scaleVol)*100), fmtPct(volApres*100,1), true);
+  setGauge('gaugeReduction', 'gaugeReductionVal', Math.max(0, reduction), (reduction>=0?'−':'+')+fmtPct(Math.abs(reduction),0), false);
+  setGauge('gaugeSharpe', 'gaugeSharpeVal', Math.max(0,Math.min(100,(sharpeApres/scaleSharpe)*100)), sharpeApres.toFixed(2), false);
+  const scaleMini = 0.45;
+  const volAvantMiniPct = Math.min(100, (volAvant/scaleMini)*100);
+  const volApresMiniPct = Math.min(100, (volApres/scaleMini)*100);
+  document.getElementById('gaugeVolAvant').innerHTML = gaugeSVG({pct: volAvantMiniPct, color: gaugeColor(volAvantMiniPct, true), size: 130, strokeW: 11});
+  document.getElementById('gaugeVolApres').innerHTML = gaugeSVG({pct: volApresMiniPct, color: gaugeColor(volApresMiniPct, true), size: 130, strokeW: 11});
+
+  const divEntreprise = yields.entreprise;
+  const rendResteDistrib = yields.reste;
+  document.getElementById('divEntrepriseVal').textContent = fmtPct(divEntreprise*100,0);
+  document.getElementById('rendResteDistribVal').textContent = fmtPct(rendResteDistrib*100,0);
+
+  const revenuAvant = patrimoineTotal * (w1*divEntreprise + w2*rendResteDistrib);
+
+  document.getElementById('revenuAvantAn').textContent = fmtEur(revenuAvant);
+  document.getElementById('revenuAvantMois').textContent = fmtEur(revenuAvant/12);
+  document.getElementById('revenuApresAn').textContent = fmtEur(revenuApres);
+  document.getElementById('revenuApresMois').textContent = fmtEur(revenuApres/12);
+  document.getElementById('execRevenu').textContent = fmtEur(revenuApres/12) + '/mois';
+  document.getElementById('revenuText').innerHTML =
+    revenuApres > revenuAvant
+      ? `Sans rien vendre de plus et sans changer le patrimoine total, le revenu passif encaissable chaque année passe de <strong>${fmtEur(revenuAvant)}</strong> à <strong>${fmtEur(revenuApres)}</strong> (soit environ ${fmtEur(revenuApres/12)}/mois) - c'est le résultat concret que VAULT peut mettre devant un client : un patrimoine diversifié peut le faire vivre sans qu'il ait besoin de revendre son entreprise.`
+      : `Dans cette configuration, le revenu distribué ne progresse pas significativement (${fmtEur(revenuAvant)} → ${fmtEur(revenuApres)}) : si le dividende de l'entreprise est déjà réglé haut, la diversification sert surtout à réduire le risque, pas à créer du cash-flow immédiat.`;
+
+  const sharpeAvant = volAvant > 0 ? (retAvant - tauxSansRisque)/volAvant : 0;
+  document.getElementById('retAvantNum').textContent = fmtPct(retAvant*100,1);
+  document.getElementById('retApresNum').textContent = fmtPct(retApres*100,1);
+  document.getElementById('sharpeAvantNum').textContent = sharpeAvant.toFixed(2);
+  document.getElementById('sharpeApresNum').textContent = sharpeApres.toFixed(2);
+  document.getElementById('execSharpe').textContent = sharpeAvant.toFixed(2) + ' → ' + sharpeApres.toFixed(2);
+  document.getElementById('sharpeText').innerHTML =
+    sharpeApres > sharpeAvant
+      ? `Le Sharpe passe de <strong>${sharpeAvant.toFixed(2)}</strong> à <strong>${sharpeApres.toFixed(2)}</strong> : le portefeuille diversifié offre un <strong>meilleur rendement par unité de risque pris</strong>, même si son rendement attendu brut (${fmtPct(retApres*100,1)}) est inférieur à celui, très concentré, de l'entreprise seule (${fmtPct(retAvant*100,1)}).`
+      : `Dans cette configuration, le Sharpe se dégrade légèrement après diversification (${sharpeAvant.toFixed(2)} → ${sharpeApres.toFixed(2)}) : le rendement sacrifié pèse plus que le risque évité - un vrai arbitrage à documenter avec le client.`;
+
+  const t0 = patrimoineTotal;
+  const projAvant = t0 * Math.pow(1+retAvant, horizon);
+  const projApres = t0 * Math.pow(1+retApres, horizon);
+  // Bande d'incertitude ≈ valeur projetée × volatilité annuelle × √horizon (approximation delta d'une
+  // marche aléatoire log-normale) : l'exposant doit être le même que celui de la projection elle-même
+  // (horizon, pas horizon-1), sinon la bande est sous-estimée d'un facteur 1/(1+rendement).
+  const bandAvant = projAvant * volAvant * Math.sqrt(horizon);
+  const bandApres = projApres * volApres * Math.sqrt(horizon);
+  document.getElementById('horizonColHead').textContent = `Valeur projetée à ${horizon} ans (médiane)`;
+  document.getElementById('projAvantT0').textContent = fmtEur(t0);
+  document.getElementById('projApresT0').textContent = fmtEur(t0);
+  document.getElementById('projAvantTn').textContent = fmtEur(projAvant);
+  document.getElementById('projApresTn').textContent = fmtEur(projApres);
+  document.getElementById('projAvantBand').textContent = '± ' + fmtEur(bandAvant);
+  document.getElementById('projApresBand').textContent = '± ' + fmtEur(bandApres);
+  document.getElementById('projTradeoffText').innerHTML =
+    projApres < projAvant
+      ? `<strong>À lire avec le client, pas à cacher :</strong> en médiane, le scénario diversifié projette un patrimoine inférieur au scénario concentré (${fmtEur(projApres)} contre ${fmtEur(projAvant)} à ${horizon} ans) - c'est le prix normal d'un arbitrage rendement/risque : on accepte une espérance de gain brut un peu plus faible en échange d'une volatilité bien moindre (${fmtPct(volApres*100,1)} contre ${fmtPct(volAvant*100,1)}), d'un ratio de Sharpe supérieur (${sharpeApres.toFixed(2)} contre ${sharpeAvant.toFixed(2)}) et d'un revenu passif immédiat que l'entreprise seule ne verse pas. La bande d'incertitude le confirme : le scénario concentré peut autant dépasser cette médiane que s'effondrer bien en-dessous - le diversifié est plus <em>prévisible</em>, pas forcément plus <em>performant</em> en espérance brute.`
+      : `Le scénario diversifié projette à la fois un patrimoine médian supérieur (${fmtEur(projApres)} contre ${fmtEur(projAvant)} à ${horizon} ans) et un risque bien moindre - dans cette configuration, la diversification domine sur les deux dimensions.`;
+
+  const montantCashout = valeurEntreprise * cashoutPct/100;
+  const tauxEmprunt = parseInt(val('tauxEmprunt'))/100;
+  const dureeEmprunt = parseInt(val('dureeEmprunt'));
+  document.getElementById('tauxEmpruntVal').textContent = fmtPct(tauxEmprunt*100,0);
+  document.getElementById('dureeEmpruntVal').textContent = dureeEmprunt + ' ans';
+
+  const coutVente = montantCashout * (Math.pow(1+retEnt, dureeEmprunt) - 1);
+  const annuiteVal = annuite(montantCashout, tauxEmprunt, dureeEmprunt);
+  const coutEmprunt = annuiteVal*dureeEmprunt - montantCashout;
+
+  document.getElementById('venteMontant').textContent = fmtEur(montantCashout);
+  document.getElementById('venteCout').textContent = fmtEur(coutVente);
+  document.getElementById('empruntMontant').textContent = fmtEur(montantCashout);
+  document.getElementById('empruntCout').textContent = fmtEur(coutEmprunt);
+  document.getElementById('rowVente').classList.toggle('win', coutVente < coutEmprunt);
+  document.getElementById('rowEmprunt').classList.toggle('win', coutEmprunt < coutVente);
+
+  document.getElementById('sortieText').innerHTML =
+    coutEmprunt < coutVente
+      ? `Sur ${dureeEmprunt} ans, <strong>emprunter coûte moins cher</strong> (${fmtEur(coutEmprunt)} d'intérêts) que de céder une part de l'entreprise (${fmtEur(coutVente)} de valeur future sacrifiée) : tant que le taux de l'emprunt reste inférieur au rendement attendu de l'entreprise, financer la diversification par la dette est la stratégie la plus efficace.`
+      : `Sur ${dureeEmprunt} ans, <strong>céder une part de l'entreprise coûte moins cher</strong> en valeur (${fmtEur(coutVente)}) que d'emprunter (${fmtEur(coutEmprunt)} d'intérêts) : quand le rendement attendu de l'entreprise est plus faible que le coût de la dette, mieux vaut diluer que s'endetter.`;
+
+  const plusValuePct = parseInt(val('plusValuePct'))/100;
+  document.getElementById('plusValuePctVal').textContent = fmtPct(plusValuePct*100,0);
+  const impotDirect = montantCashout * plusValuePct * 0.30;
+  const netDirect = montantCashout - impotDirect;
+  document.getElementById('impotDirect').textContent = fmtEur(impotDirect);
+  document.getElementById('netDirect').textContent = fmtEur(netDirect);
+  document.getElementById('netApportCession').textContent = fmtEur(montantCashout);
+
+  buildMemo({
+    patrimoineTotal, valeurEntreprise, conc, volAvant, volApres, reduction,
+    retAvant, retApres, sharpeAvant, sharpeApres, cashoutPct, montantCashout,
+    currentProfile, horizon, projAvant, projApres,
+    coutVente, coutEmprunt, tauxEmprunt, dureeEmprunt,
+    impotDirect, netDirect, plusValuePct, revenuAvant, revenuApres
+  });
+}
+
+function buildMemo(d) {
+  const today = new Date().toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+  document.getElementById('memoBox').innerHTML = `
+    <div class="memo-head">Note interne - confidentiel</div>
+    <h3 class="memo-title">Diagnostic de concentration patrimoniale et stratégie de diversification</h3>
+    <div class="memo-head">Préparé le ${today} · VAULT Family Office · Scénario de marché : ${SCENARIO_LABELS[currentScenario]}</div>
+    <hr>
+    <h3>1. Diagnostic</h3>
+    <p>Le patrimoine du client s'élève à <strong>${fmtEur(d.patrimoineTotal)}</strong>, dont <strong>${fmtEur(d.valeurEntreprise)}</strong> (${fmtPct(d.conc,0)}) concentrés dans son entreprise principale. Cette concentration expose le patrimoine global à une volatilité estimée de <strong>${fmtPct(d.volAvant*100,1)}</strong>, portée quasi intégralement par un actif unique, non coté et illiquide.</p>
+    <h3>2. Stratégie recommandée</h3>
+    <p>Sortie progressive de <strong>${fmtPct(d.cashoutPct,0)}</strong> de la valeur de l'entreprise (soit ${fmtEur(d.montantCashout)}), réinvestie selon une allocation diversifiée de profil <strong>« ${PROFILE_LABELS[d.currentProfile]} »</strong>. Résultat attendu : une volatilité du patrimoine ramenée à <strong>${fmtPct(d.volApres*100,1)}</strong>, soit une réduction de <strong>${fmtPct(Math.abs(d.reduction),0)}</strong>.</p>
+    <h3>3. Revenu passif</h3>
+    <p>Sans vendre davantage de l'entreprise, le revenu distribué encaissable chaque année passe de <strong>${fmtEur(d.revenuAvant)}</strong> à <strong>${fmtEur(d.revenuApres)}</strong> (soit environ ${fmtEur(d.revenuApres/12)} par mois).</p>
+    <h3>4. Rendement ajusté du risque</h3>
+    <p>Le ratio de Sharpe évolue de <strong>${d.sharpeAvant.toFixed(2)}</strong> à <strong>${d.sharpeApres.toFixed(2)}</strong>. Sur un horizon de ${d.horizon} ans, le patrimoine projeté passe d'environ ${fmtEur(d.projAvant)} (scénario concentré) à ${fmtEur(d.projApres)} (scénario diversifié).</p>
+    <h3>5. Financement du cash-out</h3>
+    <p>Sur ${d.dureeEmprunt} ans à ${fmtPct(d.tauxEmprunt*100,0)} : céder une part du capital représente un coût d'opportunité estimé à ${fmtEur(d.coutVente)}, contre ${fmtEur(d.coutEmprunt)} d'intérêts en finançant par emprunt. ${d.coutEmprunt < d.coutVente ? "L'emprunt est la solution la plus efficace ici, sous réserve de la capacité de remboursement du client." : "La cession directe est ici la solution la plus efficace en valeur, au prix d'une dilution définitive."}</p>
+    <h3>6. Volet fiscal</h3>
+    <p>Sur une plus-value latente estimée à ${fmtPct(d.plusValuePct*100,0)} du montant cédé, une cession directe génère un impôt immédiat de ${fmtEur(d.impotDirect)}, laissant ${fmtEur(d.netDirect)} à réinvestir. Un montage d'apport-cession (art. 150-0 B ter) permettrait de reporter cet impôt et de réinvestir la totalité (${fmtEur(d.montantCashout)}), sous condition de réinvestissement d'au moins 60% du prix de cession sous 2 ans.</p>
+    <hr>
+    <p style="font-size:0.76rem; color:#8a8275;">Document pédagogique de simulation. Ne constitue ni un conseil en investissement, ni un conseil fiscal ou juridique.</p>
+  `;
+}
+
+document.getElementById('printBtn').addEventListener('click', () => { switchTab('synthese'); window.print(); });
+document.getElementById('topbarExportBtn').addEventListener('click', () => { switchTab('synthese'); window.print(); });
+
+['volEntreprise','retEntreprise','volReste','retReste','correlAvant','tauxSansRisque',
+ 'cashout','clubDealShare','correlApres','divEntreprise','rendResteDistrib',
+ 'tauxEmprunt','dureeEmprunt','plusValuePct']
+  .forEach(id => document.getElementById(id).addEventListener('input', compute));
+
+// --- Glossary ---
+const GLOSSARY = [
+  { cat: 'Portefeuille & risque', term: 'Volatilité', def: "Écart-type des rendements d'un actif ou d'un portefeuille - mesure l'ampleur des variations autour de la moyenne.", ex: "À quoi ça sert : comparer le risque de deux actifs, même si leur rendement moyen est proche." },
+  { cat: 'Portefeuille & risque', term: 'Corrélation', def: "Mesure (entre -1 et 1) de la façon dont deux actifs évoluent ensemble. Une corrélation faible ou négative est ce qui rend la diversification efficace.", ex: "À quoi ça sert : choisir des actifs qui ne baissent pas tous en même temps." },
+  { cat: 'Portefeuille & risque', term: 'Ratio de Sharpe', def: "Rendement excédentaire par rapport au taux sans risque, divisé par la volatilité : Sharpe = (Rp − Rf) / σp.", ex: "À quoi ça sert : comparer deux portefeuilles qui n'ont pas le même niveau de risque - plus c'est haut, mieux c'est." },
+  { cat: 'Portefeuille & risque', term: "Diversification / économies d'échelle", def: "Répartir un patrimoine sur plusieurs actifs peu corrélés pour réduire le risque global sans sacrifier tout le rendement. Un family office mutualise aussi des coûts et un accès (deal flow, gérants) qu'un client seul n'aurait pas - c'est l'économie d'échelle.", ex: "À quoi ça sert : c'est l'argument central d'un SFO/MFO face à un client mono-actif." },
+  { cat: 'Private Equity & marchés privés', term: 'Millésime (vintage)', def: "Année de lancement d'un fonds de Private Equity - les performances se comparent entre fonds du même millésime, pas entre années différentes.", ex: "À quoi ça sert : juger si un fonds a bien ou mal performé compte tenu du contexte économique de son année de départ." },
+  { cat: 'Private Equity & marchés privés', term: 'Dry powder', def: "Capital levé par les fonds de Private Equity mais pas encore investi - de la poudre sèche en réserve.", ex: "À quoi ça sert : un dry powder élevé signale une pression à l'achat qui peut faire monter les valorisations d'entrée." },
+  { cat: 'Private Equity & marchés privés', term: 'Fonds secondaires', def: "Fonds qui rachètent des parts déjà existantes de fonds de Private Equity à d'autres investisseurs, plutôt que de souscrire à la levée initiale.", ex: "À quoi ça sert : apporter de la liquidité à un marché qui en manque structurellement, souvent avec une décote d'achat." },
+  { cat: 'Private Equity & marchés privés', term: 'Fonds semi-liquides (evergreen)', def: "Fonds de non-coté à capital variable, sans date de fin fixe, offrant des fenêtres de rachat périodiques - plus liquides qu'un fonds de PE classique à 10 ans.", ex: "À quoi ça sert : démocratiser l'accès au non-coté pour des clients qui ne veulent pas bloquer leur argent 10 ans." },
+  { cat: 'Private Equity & marchés privés', term: 'Dette privée / fonds de crédit privé', def: "Prêts accordés par des investisseurs institutionnels (hors banques) à des entreprises, souvent à taux variable.", ex: "À quoi ça sert : un rendement régulier proche de celui des obligations mais moins sensible aux taux, utile en diversification." },
+  { cat: 'Private Equity & marchés privés', term: 'Club deal', def: "Investissement direct dans une société, réalisé en commun par un petit groupe d'investisseurs (plutôt que via un fonds diversifié).", ex: "À quoi ça sert : plus de contrôle et pas de frais de gestion, mais le risque est concentré sur peu de lignes." },
+  { cat: 'Private Equity & marchés privés', term: 'TVPI', def: "Total Value to Paid-In - valeur totale générée par un fonds (déjà distribuée + encore investie) divisée par le capital appelé.", ex: "À quoi ça sert : juger la performance d'un fonds encore en cours de vie, avant sa liquidation complète." },
+  { cat: 'Private Equity & marchés privés', term: 'IRR / TRI (XIRR)', def: "Taux de rendement qui annule la valeur actuelle nette des flux de trésorerie irréguliers d'un investissement : Σ [CFₜ/(1+r)ᵗ] = 0.", ex: "À quoi ça sert : mesurer un rendement annualisé quand les apports et retraits ne sont pas réguliers, typique du Private Equity." },
+  { cat: 'Analyse financière & valorisation', term: 'EV/EBITDA', def: "Valeur d'entreprise (Enterprise Value) divisée par l'EBITDA - multiple de valorisation indépendant de la structure de financement.", ex: "À quoi ça sert : comparer des entreprises avec des niveaux d'endettement différents sur une base homogène." },
+  { cat: 'Analyse financière & valorisation', term: 'CAPM', def: "Capital Asset Pricing Model - estime le rendement attendu d'un actif : Re = Rf + β × (Rm − Rf).", ex: "À quoi ça sert : fixer un coût des fonds propres cohérent avec le risque systématique d'un actif." },
+  { cat: 'Analyse financière & valorisation', term: 'WACC', def: "Coût moyen pondéré du capital - moyenne du coût des fonds propres et du coût de la dette, pondérée par leurs poids respectifs dans le financement.", ex: "À quoi ça sert : le taux d'actualisation utilisé pour valoriser une entreprise ou un projet (DCF)." },
+  { cat: 'Analyse financière & valorisation', term: 'ROE', def: "Return on Equity - résultat net rapporté aux capitaux propres. Un ROE autour de 10-15% est généralement considéré comme bon ; au-delà de 20%, vérifier qu'il n'est pas gonflé par un fort endettement.", ex: "À quoi ça sert : mesurer la rentabilité pour l'actionnaire, à distinguer du ROA qui neutralise l'effet de levier." },
+  { cat: 'Analyse financière & valorisation', term: 'ROA', def: "Return on Assets - résultat net rapporté au total des actifs, indépendamment de la façon dont l'entreprise est financée.", ex: "À quoi ça sert : comparer l'efficacité opérationnelle de deux entreprises avec des structures de capital différentes." },
+  { cat: 'Analyse financière & valorisation', term: 'ROIC', def: "Return on Invested Capital - résultat opérationnel après impôt rapporté au capital investi (dette + fonds propres), hors trésorerie excédentaire.", ex: "À quoi ça sert : juger si une entreprise crée de la valeur au-delà de son coût du capital (WACC)." },
+  { cat: 'Analyse financière & valorisation', term: 'Actif / Passif', def: "L'actif (assets) liste ce que l'entreprise possède ; le passif (liabilities + capitaux propres) liste comment c'est financé - dette ou fonds propres.", ex: "À quoi ça sert : lire un bilan et comprendre la structure de financement d'une entreprise." },
+  { cat: 'Analyse financière & valorisation', term: 'BFR', def: "Besoin en Fonds de Roulement = Stocks + Créances clients − Dettes fournisseurs. Mesure le cash immobilisé par le cycle d'exploitation.", ex: "À quoi ça sert : anticiper les besoins de trésorerie d'une entreprise en croissance, qui consomme souvent plus de BFR." },
+  { cat: 'Analyse financière & valorisation', term: 'CAPEX', def: "Capital Expenditures - dépenses d'investissement en immobilisations (machines, locaux, équipements), par opposition aux charges d'exploitation courantes (OPEX).", ex: "À quoi ça sert : évaluer l'intensité capitalistique d'une entreprise et sa capacité à générer du cash-flow libre (FCF = résultat opérationnel − CAPEX)." },
+  { cat: 'Fiscalité & structuration', term: 'Apport-cession (art. 150-0 B ter)', def: "Mécanisme permettant de reporter l'imposition de la plus-value lors de l'apport de titres à une holding, sous condition de réinvestissement d'au moins 60% du produit de cession dans une activité économique éligible sous 2 ans.", ex: "À quoi ça sert : différer l'impôt pour réinvestir la totalité du capital, plutôt que seulement le montant net d'impôt." },
+  { cat: 'Fiscalité & structuration', term: 'Dilution', def: "Réduction de la part de capital/droits de vote détenue par un actionnaire suite à l'émission de nouvelles actions ou à la cession d'une partie de ses titres.", ex: "À quoi ça sert : le prix à payer (en gouvernance) pour céder une part de l'entreprise plutôt que d'emprunter." },
+  { cat: 'Fiscalité & structuration', term: 'Capital markets', def: "Marchés de capitaux - lieux (physiques ou électroniques) où s'échangent actions, obligations et autres titres financiers entre émetteurs et investisseurs.", ex: "À quoi ça sert : terme générique recouvrant primaire (émission) et secondaire (échange) des titres financiers." },
+  { cat: 'Fiscalité & structuration', term: 'YTM (rendement actuariel)', def: "Yield to Maturity - rendement total d'une obligation si elle est conservée jusqu'à l'échéance, intégrant prix d'achat, coupons et valeur de remboursement.", ex: "À quoi ça sert : comparer des obligations avec des prix et coupons différents sur une base homogène." }
+];
+function slugify(s) {
+  return s.replace(/<[^>]+>/g, '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+function initScrollSpy(navSel, sectionSel) {
+  const navLinks = document.querySelectorAll(navSel);
+  const sections = document.querySelectorAll(sectionSel);
+  if (!navLinks.length || !sections.length) return;
+  const activate = (id) => navLinks.forEach(a => a.classList.toggle('active', a.dataset.target === id));
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => { if (entry.isIntersecting) activate(entry.target.id); });
+  }, {rootMargin: '-110px 0px -55% 0px', threshold: 0});
+  sections.forEach(sec => observer.observe(sec));
+}
+
+// --- Petites icônes de section (même langage graphique - traits fins 16x16 - que les
+// deux autres outils de référence : pas de vrais émojis, cohérent avec une charte pro) ---
+const ICONES_MARCHE = {
+  'Banques centrales &amp; taux': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.5 12.5 6 7l3 3 5.5-6.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 2.5h3.5V6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  'Dette souveraine &amp; taux sans risque': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 6.5 8 2l6 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 6.5h11v6.5h-11z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M5 9v2.5M8 9v2.5M11 9v2.5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>',
+  'Marchés actions': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 13.5V2.5M2.5 13.5h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><rect x="4.3" y="8" width="2" height="5" stroke="currentColor" stroke-width="1.1"/><rect x="7.6" y="5" width="2" height="8" stroke="currentColor" stroke-width="1.1"/><rect x="10.9" y="9.8" width="2" height="3.2" stroke="currentColor" stroke-width="1.1"/></svg>',
+  'Private Equity &amp; marchés privés': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2" width="6" height="6" stroke="currentColor" stroke-width="1.2"/><rect x="8.5" y="2" width="5.5" height="5.5" stroke="currentColor" stroke-width="1.2"/><rect x="5" y="8.5" width="6" height="5.5" stroke="currentColor" stroke-width="1.2"/></svg>',
+  'Tendances Family Office 2026': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="4.5" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 13.5c0-2.5 1.8-4 4-4s4 1.5 4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="2.8" cy="6.5" r="1.3" stroke="currentColor" stroke-width="1"/><circle cx="13.2" cy="6.5" r="1.3" stroke="currentColor" stroke-width="1"/></svg>',
+  'Immobilier patrimonial': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 6.5V13.5H12.5V6.5" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M6.5 13.5V9.5H9.5V13.5" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  'Assurance-vie &amp; épargne': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 13.5 3.5V7.5C13.5 10.8 11.2 13.3 8 14.5 4.8 13.3 2.5 10.8 2.5 7.5V3.5Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+  'Fiscalité patrimoniale - PLF 2027': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="2" width="10" height="12" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 5h5M5.5 7.5h5M5.5 10h3" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg>'
+};
+const ICONES_GLOSS = {
+  'Portefeuille & risque': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5V8l5 3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.2"/></svg>',
+  'Private Equity & marchés privés': ICONES_MARCHE['Private Equity &amp; marchés privés'],
+  'Analyse financière & valorisation': '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="6.7" cy="6.7" r="4.3" stroke="currentColor" stroke-width="1.2"/><path d="M9.9 9.9 14 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  'Fiscalité & structuration': ICONES_MARCHE['Fiscalité patrimoniale - PLF 2027']
+};
+const GLOSS_CATS = [...new Set(GLOSSARY.map(g => g.cat))];
+function buildGlossNav() {
+  const nav = document.getElementById('glossNav');
+  nav.innerHTML = '<div class="side-nav-cap">Catégories</div>' + GLOSS_CATS.map((cat, i) => {
+    const slug = slugify(cat);
+    const icone = ICONES_GLOSS[cat] || '';
+    return `<a class="side-nav-link${i===0?' active':''}" data-target="gloss-${slug}" href="#gloss-${slug}">${icone}<span>${cat}</span></a>`;
+  }).join('');
+  nav.querySelectorAll('.side-nav-link').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById(a.dataset.target)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  });
+}
+function renderGlossary(filter) {
+  const f = (filter||'').toLowerCase().trim();
+  let html = '';
+  let anyMatch = false;
+  GLOSS_CATS.forEach(cat => {
+    const slug = slugify(cat);
+    const items = GLOSSARY.filter(g => g.cat === cat && (!f || g.term.toLowerCase().includes(f) || g.def.toLowerCase().includes(f)));
+    const navLink = document.querySelector(`#glossNav .side-nav-link[data-target="gloss-${slug}"]`);
+    if (navLink) navLink.style.display = items.length ? '' : 'none';
+    if (items.length === 0) return;
+    anyMatch = true;
+    const icone = ICONES_GLOSS[cat] || '';
+    html += `<div class="gloss-cat" id="gloss-${slug}">${icone}<span>${cat}</span></div>`;
+    items.forEach(g => {
+      html += `<div class="gloss-item"><dt>${g.term}</dt><dd>${g.def}<span class="ex">${g.ex}</span></dd></div>`;
+    });
+  });
+  document.getElementById('glossList').innerHTML = anyMatch ? html : '<div class="gloss-empty">Aucun terme ne correspond à cette recherche.</div>';
+  initScrollSpy('#glossNav .side-nav-link', '#glossList .gloss-cat');
+}
+buildGlossNav();
+document.getElementById('glossSearch').addEventListener('input', (e) => renderGlossary(e.target.value));
+renderGlossary('');
+
+// --- Contexte marché : cartes de veille sourcées, datées, avec lecture ---
+const VEILLE_SECTIONS = [
+  {
+    titre: 'Banques centrales &amp; taux',
+    items: [
+      {
+        libelle: 'Fed - rupture de régime après deux ans de baisses',
+        valeur: '≈94% proba. hausse +0,25pt',
+        date: '8 déc. 2026',
+        source: 'Anticipations de marché (futures Fed Funds), communication FOMC',
+        lecture: "<strong>Lecture :</strong> l'inflation PCE américaine est remontée à 4,3% en g.a., ce qui change le narratif de 2024-2025 - le marché price désormais un resserrement, pas un assouplissement, ce qui pèse directement sur le taux sans risque de référence retenu dans l'onglet Diagnostic.",
+        fiable: true
+      },
+      {
+        libelle: 'BCE - réunion de politique monétaire',
+        valeur: 'Statu quo attendu, dépôt à 2%',
+        date: 'Réunion des 16-17 déc. 2026',
+        source: 'Communication BCE, minutes du Conseil des gouverneurs',
+        lecture: 'Consensus sur un maintien des taux, mais certains membres du Conseil (dont I. Schnabel) évoquent un risque de hausse - plutôt pour 2027 que pour 2026. <strong>À nuancer :</strong> le calendrier exact reste incertain, l\'essentiel est la divergence de trajectoire Fed/BCE.',
+        fiable: true
+      }
+    ]
+  },
+  {
+    titre: 'Dette souveraine &amp; taux sans risque',
+    items: [
+      {
+        libelle: 'OAT France 10 ans - taux de référence',
+        valeur: '≈4,7%',
+        date: 'Début déc. 2026',
+        source: 'Agence France Trésor, cotations de marché',
+        lecture: "C'est le taux utilisé par défaut comme <strong>taux sans risque</strong> dans l'onglet Profil du simulateur - cohérent avec une référence française pour un client UHNW domicilié en France.",
+        fiable: true
+      },
+      {
+        libelle: 'Dette souveraine française - programme d\'émission',
+        valeur: '~310 Md€ net, charge ≈60,4 Md€',
+        date: 'Projet de loi de finances 2026',
+        source: 'Agence France Trésor, PLF 2026',
+        lecture: "La charge de la dette est en passe de devenir le premier poste de dépenses de l'État - un argument macro de fond pour justifier, auprès d'un client, l'intérêt de diversifier hors de la seule dette souveraine française.",
+        fiable: true
+      }
+    ]
+  },
+  {
+    titre: 'Marchés actions',
+    items: [
+      {
+        libelle: 'CAC 40 - niveau de marché',
+        valeur: '≈8 300-8 380 pts',
+        date: 'Début déc. 2026',
+        source: 'Cotations de marché (Euronext Paris)',
+        lecture: 'Porté par la défense (Thales, Dassault Aviation) pendant que les valeurs liées à l\'IA (Soitec, STMicroelectronics) reculent sur des craintes de valorisation. <strong>Lecture family office :</strong> rotation sectorielle classique de fin de cycle - un argument de plus pour la diversification intra-actions, pas seulement entre classes d\'actifs.',
+        fiable: true
+      },
+      {
+        libelle: 'Rotation IA vs. valeurs défensives',
+        valeur: 'Dégonflement sélectif des multiples IA',
+        date: 'Nov.-déc. 2026',
+        source: 'Analyses de marché agrégées',
+        lecture: 'Les craintes de surévaluation sur les méga-capitalisations technologiques alimentent des prises de bénéfices ponctuelles, sans remettre en cause la thèse de fond. <strong>À mentionner avec prudence :</strong> un point de contexte, pas une prévision ferme.',
+        fiable: false
+      }
+    ]
+  },
+  {
+    titre: 'Private Equity &amp; marchés privés',
+    items: [
+      {
+        libelle: 'Volume mondial PE/VC - reprise du primaire',
+        valeur: '+43% en 2025, 468,5 Md$',
+        date: '2025 (dernier exercice clos)',
+        source: 'Données agrégées industrie PE/VC',
+        lecture: "Plus haut niveau depuis 2021 - confirme la thèse du simulateur : le <strong>Private Equity reste le principal moteur de rendement</strong> d'une allocation diversifiée pour un profil entrepreneur, avec une prime de risque qui reste justifiée par la reprise des volumes.",
+        fiable: true
+      },
+      {
+        libelle: 'Marché secondaire PE - record de transactions',
+        valeur: '&gt;220 Md$ en 2025',
+        date: '2025',
+        source: 'Données agrégées industrie PE/VC',
+        lecture: "Porté par un déficit structurel de distributions (20-30% des actifs investis en moyenne sur 2011-2021 restent non distribués). <strong>Argument clé pour un client entrepreneur :</strong> le secondaire et les fonds semi-liquides offrent une porte de sortie partielle sans attendre la liquidité complète d'un fonds classique à 10 ans.",
+        fiable: true
+      },
+      {
+        libelle: 'Fonds semi-liquides - projection de croissance',
+        valeur: '450 Md$ → &gt;800 Md$ d\'ici 2030',
+        date: 'Projection à horizon 2030',
+        source: 'Projections sectorielles (actifs privés semi-liquides, Europe)',
+        lecture: "La démocratisation du non-coté auprès des clients privés et family offices s'accélère - c'est précisément le type de véhicule qui permet à VAULT de proposer du Private Equity à des clients qui, comme dans ce simulateur, ont besoin de liquidité intermédiaire.",
+        fiable: false
+      }
+    ]
+  },
+  {
+    titre: 'Tendances Family Office 2026',
+    items: [
+      {
+        libelle: 'Performance attendue des investissements privés',
+        valeur: '&gt;80% des family offices optimistes',
+        date: 'Enquêtes sectorielles 2026',
+        source: 'Enquêtes sectorielles family offices (panels internationaux)',
+        lecture: "Plus de 80% des family offices interrogés s'attendent à ce que les investissements privés égalent ou dépassent la performance de l'an dernier - mais la <strong>liquidité reste la première préoccupation</strong> à l'évaluation d'un investissement, ce qui recoupe directement le fil rouge de ce simulateur (financement sans céder le contrôle).",
+        fiable: true
+      },
+      {
+        libelle: 'Montée des co-investissements et club deals',
+        valeur: 'Tendance structurelle, en accélération',
+        date: '2026',
+        source: 'Enquêtes sectorielles family offices',
+        lecture: "Les family offices mutualisent de plus en plus le risque et l'accès aux gros deals via des co-investissements entre eux - c'est exactement la logique du <strong>club deal</strong> mentionné dans l'onglet Allocation cible du simulateur (participations directes concentrées vs. fonds diversifiés).",
+        fiable: true
+      }
+    ]
+  },
+  {
+    titre: 'Immobilier patrimonial',
+    items: [
+      {
+        libelle: 'SCPI - taux de distribution moyen 2025',
+        valeur: '4,91% (3ᵉ année de hausse consécutive)',
+        date: 'Exercice 2025, publié T1 2026',
+        source: 'ASPIM, communiqué de performance 2025',
+        lecture: "En hausse de +0,19pt vs 2024 (4,72%), avec un écart de 4,2% (résidentiel) à 6% (diversifiées) selon la stratégie. <strong>Repère de marché :</strong> c'est le chiffre qui permet de resituer tout rendement immobilier proposé dans l'onglet Allocation du simulateur par rapport à la moyenne de marché - la volatilité de 9% retenue par défaut pour l'immobilier dans le simulateur reste cohérente avec un produit moins volatil que les actions mais non garanti en capital.",
+        fiable: true
+      },
+      {
+        libelle: 'Collecte SCPI - rotation vers les diversifiées',
+        valeur: '65% de la collecte 2025',
+        date: '2025',
+        source: 'ASPIM',
+        lecture: "65% de la collecte brute 2025 est allée vers les SCPI diversifiées, contre 24% sur les bureaux - signe que les investisseurs, family offices inclus, arbitrent vers des véhicules moins concentrés sectoriellement, à l'image de la logique de diversification que ce simulateur illustre pour le patrimoine d'un entrepreneur.",
+        fiable: true
+      }
+    ]
+  },
+  {
+    titre: 'Assurance-vie &amp; épargne',
+    items: [
+      {
+        libelle: 'Fonds euros - rendement moyen 2025',
+        valeur: '2,63% (ACPR)',
+        date: 'Exercice 2025, confirmé juin 2026',
+        source: 'France Assureurs ; ACPR - Analyses et synthèses n°180',
+        lecture: "2,6% selon France Assureurs, 2,63% selon le chiffre définitif de l'ACPR - stable pour la 3ᵉ année consécutive, et les unités de compte affichent 4,7% de performance moyenne sur la même période. <strong>Point de départ classique</strong> pour toute conversation sur l'arbitrage fonds euros / unités de compte avec un client UHNW qui cherche du rendement au-delà du monétaire - cohérent avec le rendement 'reste du patrimoine' du simulateur (5% par défaut, qui mélange plusieurs supports).",
+        fiable: true
+      },
+      {
+        libelle: 'Collecte nette assurance-vie 2025',
+        valeur: '50,6 Md€ (record 15 ans)',
+        date: '2025',
+        source: 'France Assureurs',
+        lecture: "Soit +22,1 Md€ sur un an - confirme que l'assurance-vie reste le véhicule patrimonial de référence en France, y compris pour loger une poche d'actifs diversifiés après un cash-out d'entreprise - un point d'ancrage utile pour le volet 'structuration' de VAULT.",
+        fiable: true
+      }
+    ]
+  },
+  {
+    titre: 'Fiscalité patrimoniale - PLF 2027',
+    items: [
+      {
+        libelle: "Apport-cession (150-0 B ter) - l'article 5 du PLF 2027 vise la transmission",
+        valeur: "Rien n'est voté",
+        date: "Déposé le 1ᵉʳ oct. 2026, débats en cours (au 9 déc. 2026)",
+        source: 'Légifiscal ; Assemblée nationale (PLF 2027, art. 5)',
+        lecture: "Le texte remplace « cession à titre onéreux » par « transmission » et abroge le II de l'article 150-0 B ter : si l'article passe en l'état, transmettre une holding ayant bénéficié d'un apport-cession ne purgerait plus la plus-value en report - elle deviendrait imposable chez le donataire. <strong>Lien direct avec l'onglet Fiscalité du simulateur :</strong> le mécanisme illustré (report, pas exonération) resterait vrai du vivant du dirigeant ; le volet transmission reste à l'état de projet de loi, à ne pas présenter comme acquis tant qu'il n'est pas voté.",
+        fiable: true
+      },
+      {
+        libelle: 'Rappel - durcissement déjà entré en vigueur (LF 2026)',
+        valeur: 'Quota et délais renforcés',
+        date: 'Loi n°2026-103 du 19 février 2026',
+        source: 'CMS Law ; Actu-Juridique',
+        lecture: "Ce premier tour de vis sur l'apport-cession (art. 11 de la LF 2026) s'applique aux opérations réalisées depuis son entrée en vigueur - les montages antérieurs restent sous l'ancien régime. <strong>À distinguer</strong> du volet transmission visé par l'article 5 du PLF 2027, encore en discussion.",
+        fiable: true
+      }
+    ]
+  }
+];
+function buildMarcheNav() {
+  const nav = document.getElementById('marcheNav');
+  if (!nav) return;
+  nav.innerHTML = '<div class="side-nav-cap">Sommaire</div>' + VEILLE_SECTIONS.map((section, i) => {
+    const slug = slugify(section.titre);
+    const icone = ICONES_MARCHE[section.titre] || '';
+    return `<a class="side-nav-link${i===0?' active':''}" data-target="marche-${slug}" href="#marche-${slug}">${icone}<span>${section.titre}</span></a>`;
+  }).join('');
+  nav.querySelectorAll('.side-nav-link').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById(a.dataset.target)?.scrollIntoView({behavior: 'smooth', block: 'start'});
+    });
+  });
+}
+function renderMarche() {
+  const container = document.getElementById('marcheContent');
+  if (!container) return;
+  let html = '';
+  VEILLE_SECTIONS.forEach(section => {
+    const slug = slugify(section.titre);
+    const icone = ICONES_MARCHE[section.titre] || '';
+    html += `<div class="marche-section" id="marche-${slug}"><div class="marche-section-head"><h3>${icone}<span>${section.titre}</span></h3><span class="count">${section.items.length} point${section.items.length>1?'s':''}</span></div>`;
+    section.items.forEach(it => {
+      const caveat = it.fiable ? '' : '<span class="veille-caveat">⚠ à vérifier / nuancer</span>';
+      html += `
+        <div class="veille-item${it.fiable ? '' : ' unreliable'}">
+          <div class="veille-item-head">
+            <div><div class="veille-libelle">${it.libelle}</div><span class="veille-date-badge">${it.date}</span></div>
+            <div class="veille-valeur">${it.valeur}</div>
+          </div>
+          <div class="veille-lecture">${it.lecture}</div>
+          <div class="veille-source">Source : ${it.source} ${caveat}</div>
+        </div>`;
+    });
+    html += `</div>`;
+  });
+  container.innerHTML = html;
+  initScrollSpy('#marcheNav .side-nav-link', '#marcheContent .marche-section');
+}
+buildMarcheNav();
+renderMarche();
+
+// --- Visite guidée : carte flottante non modale + repère lumineux sur l'élément concerné.
+// Granularité volontairement fine (plusieurs étapes par onglet, chacune ciblant un champ ou
+// un résultat précis) plutôt qu'un simple survol onglet par onglet sans contexte. ---
+const TOUR_MODULE_LABELS = {
+  accueil: "Vue d'ensemble", profil: 'Diagnostic client', alloc: 'Stratégie de diversification',
+  resultats: 'Démonstration chiffrée', projection: 'Financement de la sortie', fiscal: 'Optimisation fiscale',
+  glossaire: 'Révision', synthese: 'Livrable', marche: 'Actualité'
+};
+const TOUR_MODULES_PRINCIPAUX = ['profil', 'alloc', 'resultats', 'projection', 'fiscal'];
+const TOUR_STEPS = [
+  {tab: 'accueil', cible: '.gauge-grid', titre: "Vue d'ensemble", texte: "4 cadrans qui résument la concentration du patrimoine, la volatilité après diversification, la réduction de risque obtenue et le ratio de Sharpe - avec un accès direct à chaque étape ci-dessous."},
+
+  {tab: 'profil', cible: '#patrimoineTotal, #valeurEntreprise', titre: 'Le point de départ', texte: "Le patrimoine total du client et la valeur de son entreprise principale. Avec les montants par défaut (10 M€ / 9 M€), la concentration juste en dessous est de 90% - typique d'un entrepreneur qui n'a jamais diversifié."},
+  {tab: 'profil', cible: '#scenarioBtns', titre: 'Scénario de marché', texte: "Pessimiste, central ou optimiste : ce bouton fait varier les rendements attendus de tous les actifs (pas les volatilités, jugées plus structurelles). Utile pour montrer qu'un portefeuille diversifié reste mieux protégé que l'entreprise seule, même dégradé."},
+  {tab: 'profil', cible: '#volEntreprise, #retEntreprise', titre: "Risque & rendement de l'entreprise", texte: "Deux curseurs pédagogiques : la volatilité d'un actif non coté et concentré (souvent 30-40%, bien plus qu'un portefeuille diversifié) et son rendement attendu, la prime de risque entrepreneuriale."},
+  {tab: 'profil', cible: '#correlAvant', titre: 'Corrélation avec le reste du patrimoine', texte: "Souvent faible : l'entreprise d'un entrepreneur évolue sur son propre secteur, peu lié aux marchés financiers globaux - c'est justement ce qui rend la diversification efficace."},
+  {tab: 'profil', cible: '#tauxSansRisque', titre: 'Taux sans risque de référence', texte: "Sert de référence pour le ratio de Sharpe calculé plus loin - aligné ici sur l'OAT France 10 ans, un repère que vous retrouverez sourcé dans l'onglet Contexte marché."},
+
+  {tab: 'alloc', cible: '#cashout', titre: "Combien sortir de l'entreprise", texte: "Le curseur central de cet onglet : quelle part de l'entreprise le client accepte-t-il de céder (vente) ou de nantir (emprunt) pour financer la diversification ? Le reste demeure en direct dans l'entreprise."},
+  {tab: 'alloc', cible: '#tab-alloc .toggle-row', titre: "Le profil d'allocation", texte: "Prudent, Équilibré ou Dynamique : le profil « équilibré » reprend les proportions réelles du Baromètre EY/AFFO des family offices - un repère directement exploitable pour toute conversation avec un client."},
+  {tab: 'alloc', cible: '#allocRows', titre: 'Les curseurs se rééquilibrent seuls', texte: "Déplacez un curseur : les autres s'ajustent automatiquement pour que le total reste toujours à 100% - Private Equity, Actions, Immobilier, Obligations, Monétaire."},
+  {tab: 'alloc', cible: '#clubDealShare', titre: 'Fonds ou participation directe ?', texte: "Dans l'enveloppe Private Equity, quelle part en club deal / participation directe plutôt qu'en fonds diversifié ? Plus concentré donc plus volatil - mais plus de contrôle et pas de frais de gestion de fonds."},
+  {tab: 'alloc', cible: '#correlApres', titre: 'Corrélation entre classes diversifiées', texte: "Plus basse que la corrélation d'avant, puisqu'on répartit sur plusieurs classes décorrélées - c'est ce paramètre qui produit l'essentiel de la réduction de risque observée dans l'onglet Résultats."},
+
+  {tab: 'resultats', cible: '.compare-grid', titre: "Avant / après, en un coup d'œil", texte: "Les deux camemberts et leur volatilité associée - le contraste visuel le plus parlant pour un client."},
+  {tab: 'resultats', cible: '.result-banner', titre: 'La réduction de risque chiffrée', texte: "Le pourcentage de réduction de volatilité obtenu, reformulé en une phrase prête à l'oral."},
+  {tab: 'resultats', cible: '#profileCompareTable', titre: 'Comparer les 3 profils', texte: "À cash-out et corrélation identiques, que donnerait un profil Prudent ou Dynamique à la place du profil actuellement sélectionné ? Utile pour montrer l'éventail des options au client."},
+  {tab: 'resultats', cible: '#divEntreprise, #revenuAvantAn, #revenuApresAn', titre: 'Le revenu passif généré', texte: "L'argument le plus parlant pour un entrepreneur : une entreprise non cotée ne verse généralement rien tant qu'elle n'est pas vendue, alors qu'une allocation diversifiée génère un revenu régulier sans rien céder."},
+  {tab: 'resultats', cible: '#sharpeAvantNum, #sharpeApresNum', titre: 'Le ratio de Sharpe', texte: "Le rendement obtenu par unité de risque pris - la synthèse la plus technique, pour un interlocuteur qui voudra creuser au-delà du seul discours sur le risque."},
+
+  {tab: 'projection', cible: '#horizonBtns, #projAvantTn, #projApresTn', titre: 'Deux trajectoires possibles', texte: "Même patrimoine de départ, mais une bande d'incertitude qui s'élargit bien plus vite côté concentré - changez l'horizon pour voir l'écart se creuser."},
+  {tab: 'projection', cible: '#venteMontant, #empruntMontant', titre: 'Vendre ou emprunter ?', texte: "Deux façons de financer le cash-out : céder une part du capital (dilution définitive) ou emprunter en nantissant les titres (100% du capital conservé, mais charge d'intérêts)."},
+
+  {tab: 'fiscal', cible: '#plusValuePct, #impotDirect, #netApportCession', titre: 'Apport-cession (150-0 B ter)', texte: "Comment différer - pas annuler - l'imposition de la plus-value en réinvestissant au moins 60% du prix de cession dans une activité économique éligible, sous 2 ans."},
+
+  {tab: 'glossaire', cible: '#glossSearch', titre: 'Glossaire', texte: "Toutes les notions techniques utilisées dans l'outil, expliquées simplement avec un exemple d'usage - pratique pour retrouver rapidement une définition."},
+  {tab: 'synthese', cible: '.memo-box', titre: 'Synthèse', texte: "Un mémo généré automatiquement à partir de tous les paramètres choisis - prêt à imprimer ou à présenter tel quel."},
+  {tab: 'marche', cible: '.marche-section', titre: 'Contexte marché', texte: "Un point d'actualité sourcé pour ancrer le simulateur dans l'environnement de marché du moment - à réactualiser avant chaque usage."}
+];
+let tourIndex = 0;
+function tourCompteTexte(idx) {
+  const step = TOUR_STEPS[idx];
+  const moduleIdx = TOUR_MODULES_PRINCIPAUX.indexOf(step.tab);
+  if (moduleIdx === -1) return step.tab === 'accueil' ? "Vue d'ensemble" : 'Pour finir';
+  const groupe = TOUR_STEPS.filter(s => s.tab === step.tab);
+  const sousIndex = groupe.indexOf(step) + 1;
+  let txt = `Module ${moduleIdx + 1} / ${TOUR_MODULES_PRINCIPAUX.length}`;
+  if (groupe.length > 1) txt += ` · étape ${sousIndex}/${groupe.length}`;
+  return txt;
+}
+function positionnerCibleTour() {
+  document.querySelectorAll('.tour-cible').forEach(el => el.classList.remove('tour-cible'));
+  const step = TOUR_STEPS[tourIndex];
+  const cibles = step.cible ? document.querySelectorAll(step.cible) : [];
+  if (cibles.length) {
+    cibles.forEach(el => el.classList.add('tour-cible'));
+    cibles[0].scrollIntoView({block: 'center', behavior: 'smooth'});
+  } else {
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+}
+function renderTourStep() {
+  const step = TOUR_STEPS[tourIndex];
+  const prevStep = TOUR_STEPS[tourIndex - 1];
+  // Ne change/rescrolle l'onglet que si on change réellement de module : évite un double
+  // scroll (retour en haut puis recentrage) entre deux étapes d'un même onglet.
+  if (!prevStep || prevStep.tab !== step.tab) switchTab(step.tab);
+  document.getElementById('tourModule').textContent = TOUR_MODULE_LABELS[step.tab] || step.tab;
+  document.getElementById('tourStepLabel').textContent = tourCompteTexte(tourIndex);
+  document.getElementById('tourTitle').textContent = step.titre;
+  document.getElementById('tourText').textContent = step.texte;
+  document.getElementById('tourPrev').disabled = tourIndex === 0;
+  document.getElementById('tourNextLabel').textContent = tourIndex === TOUR_STEPS.length - 1 ? 'Terminer' : 'Suivant';
+  document.getElementById('tourDotsFill').style.width = `${((tourIndex+1) / TOUR_STEPS.length) * 100}%`;
+  setTimeout(positionnerCibleTour, 60);
+}
+function startTour() {
+  tourIndex = 0;
+  clearTimeout(tourFabShowTimer);
+  document.body.classList.add('mode-visite');
+  document.getElementById('tourFabWrap')?.classList.remove('visible', 'pulse');
+  renderTourStep();
+}
+function endTour() {
+  document.body.classList.remove('mode-visite');
+  document.querySelectorAll('.tour-cible').forEach(el => el.classList.remove('tour-cible'));
+  switchTab('accueil');
+  document.getElementById('tourFabWrap')?.classList.add('visible');
+  try { localStorage.setItem('vaultTourSeen', '1'); } catch(e) {}
+}
+document.getElementById('startTour').addEventListener('click', startTour);
+document.getElementById('tourQuitter').addEventListener('click', endTour);
+document.getElementById('tourPrev').addEventListener('click', () => {
+  if (tourIndex > 0) { tourIndex--; renderTourStep(); }
+});
+document.getElementById('tourNext').addEventListener('click', () => {
+  if (tourIndex === TOUR_STEPS.length - 1) { endTour(); return; }
+  tourIndex++; renderTourStep();
+});
+// Navigation clavier en plus des clics - pratique sur desktop, et une garantie
+// supplémentaire si un clic ne passe pas (zoom, tactile imprécis...).
+document.addEventListener('keydown', (e) => {
+  if (!document.body.classList.contains('mode-visite')) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('tourNext').click(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('tourPrev').click(); }
+  else if (e.key === 'Escape') { e.preventDefault(); endTour(); }
+});
+
+// La visite guidée ne démarre jamais toute seule : seul le bouton flottant en bas à
+// droite (geré par initTourFab ci-dessus) la propose, à l'utilisateur de cliquer.
+
+// --- Profils de démonstration : rejouer instantanément un autre client en entretien,
+// sans ressaisir tous les champs à la main. « Réinitialiser » revient aux valeurs
+// d'origine de l'outil (profil « défaut » ci-dessous). ---
+const DEFAULT_STATE = {
+  label: 'Profil par défaut (10 M€, concentration 90%)',
+  patrimoineTotal: 10000000, valeurEntreprise: 9000000, scenario: 'central',
+  volEntreprise: 35, retEntreprise: 11, volReste: 10, retReste: 5, correlAvant: 10, tauxSansRisque: 5,
+  cashout: 60, profile: 'equilibre', clubDealShare: 30, correlApres: 25,
+  divEntreprise: 0, rendResteDistrib: 2, tauxEmprunt: 5, dureeEmprunt: 7, plusValuePct: 70, horizon: 10
+};
+const PRESETS = {
+  defaut: DEFAULT_STATE,
+  pme_familiale: {
+    label: 'Dirigeant de PME familiale - 3 M€, concentration modérée',
+    patrimoineTotal: 3000000, valeurEntreprise: 1800000, scenario: 'central',
+    volEntreprise: 28, retEntreprise: 9, volReste: 9, retReste: 4, correlAvant: 15, tauxSansRisque: 5,
+    cashout: 50, profile: 'prudent', clubDealShare: 15, correlApres: 20,
+    divEntreprise: 2, rendResteDistrib: 3, tauxEmprunt: 5, dureeEmprunt: 7, plusValuePct: 55, horizon: 10
+  },
+  cession_recente: {
+    label: 'Cession récente - 25 M€, déjà en partie liquide',
+    patrimoineTotal: 25000000, valeurEntreprise: 5000000, scenario: 'central',
+    volEntreprise: 40, retEntreprise: 14, volReste: 11, retReste: 5, correlAvant: 5, tauxSansRisque: 5,
+    cashout: 70, profile: 'dynamique', clubDealShare: 40, correlApres: 25,
+    divEntreprise: 0, rendResteDistrib: 2, tauxEmprunt: 5, dureeEmprunt: 7, plusValuePct: 80, horizon: 15
+  },
+  scenario_tendu: {
+    label: 'Scénario de marché tendu - mêmes montants, hypothèses pessimistes',
+    patrimoineTotal: 10000000, valeurEntreprise: 9000000, scenario: 'pessimiste',
+    volEntreprise: 42, retEntreprise: 11, volReste: 13, retReste: 5, correlAvant: 20, tauxSansRisque: 5,
+    cashout: 60, profile: 'equilibre', clubDealShare: 30, correlApres: 30,
+    divEntreprise: 0, rendResteDistrib: 2, tauxEmprunt: 6, dureeEmprunt: 7, plusValuePct: 70, horizon: 10
+  }
+};
+const SLIDER_IDS = ['volEntreprise','retEntreprise','volReste','retReste','correlAvant','tauxSansRisque',
+  'cashout','clubDealShare','correlApres','divEntreprise','rendResteDistrib',
+  'tauxEmprunt','dureeEmprunt','plusValuePct'];
+function applyState(state) {
+  document.getElementById('patrimoineTotal').value = new Intl.NumberFormat('fr-FR').format(state.patrimoineTotal);
+  document.getElementById('valeurEntreprise').value = new Intl.NumberFormat('fr-FR').format(state.valeurEntreprise);
+  currentScenario = state.scenario;
+  document.querySelectorAll('#scenarioBtns button').forEach(b => b.classList.toggle('active', b.dataset.sc === state.scenario));
+  SLIDER_IDS.forEach(id => { if (state[id] !== undefined) document.getElementById(id).value = state[id]; });
+  currentProfile = state.profile;
+  document.querySelectorAll('.toggle-row button[data-profile]').forEach(b => b.classList.toggle('active', b.dataset.profile === state.profile));
+  allocValues = {...PROFILES[state.profile]};
+  normalizeIntegers();
+  buildAllocRows();
+  horizon = state.horizon;
+  document.querySelectorAll('#horizonBtns button').forEach(b => b.classList.toggle('active', parseInt(b.dataset.h,10) === state.horizon));
+  compute();
+}
+function showActivePresetChip(key) {
+  const chip = document.getElementById('demoProfilActif');
+  if (!chip) return;
+  if (key === 'defaut') { chip.hidden = true; return; }
+  chip.hidden = false;
+  chip.innerHTML = `<svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M7 1.2l1.4 3.5 3.6 0.5-2.7 2.5 0.7 3.6L7 9.4 3.9 11.3l0.7-3.6L2 5.2l3.6-0.5z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg><span>Profil appliqué : <strong>${PRESETS[key].label}</strong> - change à tout moment via le menu ci-dessus</span>`;
+}
+(() => {
+  const wrap = document.getElementById('presetWrap');
+  const btn = document.getElementById('presetBtn');
+  const btnLabel = document.getElementById('presetBtnLabel');
+  const menu = document.getElementById('presetMenu');
+  let activeKey = 'defaut';
+
+  menu.innerHTML = Object.entries(PRESETS).map(([key, p]) =>
+    `<div class="preset-option${key === activeKey ? ' active' : ''}" data-key="${key}">
+      <span class="preset-option-label">${p.label.split(' - ')[0]}</span>
+      ${p.label.includes(' - ') ? `<span class="preset-option-desc">${p.label.split(' - ').slice(1).join(' - ')}</span>` : ''}
+    </div>`
+  ).join('');
+  // Sorti du flux de la barre pour ne pas être rogné par un parent en overflow:hidden.
+  document.body.appendChild(menu);
+
+  function positionnerMenu() {
+    const r = btn.getBoundingClientRect();
+    menu.style.left = Math.max(8, Math.min(r.left, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = (r.bottom + 6) + 'px';
+    menu.style.minWidth = r.width + 'px';
+  }
+  function ouvrir() {
+    menu.classList.add('open');
+    positionnerMenu();
+    positionnerMenu();
+    wrap.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('click', surClicExterieur);
+    requestAnimationFrame(() => {
+      window.addEventListener('scroll', fermer, {passive: true, capture: true});
+      window.addEventListener('resize', fermer, {passive: true});
+    });
+  }
+  function fermer() {
+    menu.classList.remove('open');
+    wrap.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    document.removeEventListener('click', surClicExterieur);
+    window.removeEventListener('scroll', fermer, {capture: true});
+    window.removeEventListener('resize', fermer);
+  }
+  function surClicExterieur(e) { if (!wrap.contains(e.target) && !menu.contains(e.target)) fermer(); }
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu.classList.contains('open') ? fermer() : ouvrir();
+  });
+  menu.querySelectorAll('.preset-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      activeKey = opt.dataset.key;
+      menu.querySelectorAll('.preset-option').forEach(o => o.classList.toggle('active', o === opt));
+      btnLabel.textContent = PRESETS[activeKey].label.split(' - ')[0];
+      applyState(PRESETS[activeKey]);
+      showActivePresetChip(activeKey);
+      fermer();
+    });
+  });
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    activeKey = 'defaut';
+    menu.querySelectorAll('.preset-option').forEach(o => o.classList.toggle('active', o.dataset.key === 'defaut'));
+    btnLabel.textContent = PRESETS.defaut.label.split(' - ')[0];
+    applyState(DEFAULT_STATE);
+    showActivePresetChip('defaut');
+  });
+})();
+
+// --- Effet de scroll sur la page de garde (accueil uniquement) : le visuel décoratif
+// s'estompe et se détache doucement à mesure qu'on descend vers le tableau de bord —
+// comme sur GLP. Respecte prefers-reduced-motion et ne fait rien en gabarit compact. ---
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const header = document.querySelector('header');
+  const heroArt = document.querySelector('.hero-art');
+  if (!header || !heroArt) return;
+  let ticking = false;
+  function update() {
+    ticking = false;
+    if (header.classList.contains('hero-compact')) { heroArt.style.opacity = ''; heroArt.style.transform = ''; return; }
+    const heroH = header.offsetHeight || 1;
+    const p = Math.min(1, Math.max(0, window.scrollY / (heroH * 0.7)));
+    heroArt.style.opacity = String(Math.max(0, 1 - p * 1.3));
+    heroArt.style.transform = `translateY(${(p * -40).toFixed(1)}px) scale(${(1 - p * 0.08).toFixed(3)})`;
+  }
+  function onScroll() { if (!ticking) { requestAnimationFrame(update); ticking = true; } }
+  window.addEventListener('scroll', onScroll, {passive: true});
+  update();
+})();
+
+buildAllocRows();
+compute();
+</script>
+
+</body>
+</html>
