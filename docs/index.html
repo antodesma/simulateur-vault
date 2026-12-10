@@ -231,7 +231,7 @@
   .navitem > button {
     display: flex; align-items: center; gap: 6px;
     white-space: nowrap;
-    background: transparent; border: 1px solid transparent;
+    background: var(--cream-light); border: 1px solid var(--line);
     padding: 7px 14px;
     border-radius: 100px;
     font-family: var(--font-body);
@@ -241,7 +241,7 @@
     transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
   }
   .navitem > button .chev { transition: transform 0.16s ease; opacity: 0.55; flex-shrink: 0; }
-  .navitem > button:hover { background: var(--cream); border-color: var(--line); }
+  .navitem > button:hover { background: var(--cream); border-color: var(--accent); }
   .navitem > button.active { color: var(--cream-light); background: var(--ink); border-color: var(--ink); }
   .navitem:hover .chev, .navitem:focus-within .chev, .navitem.open .chev { transform: rotate(180deg); }
   .navdrop {
