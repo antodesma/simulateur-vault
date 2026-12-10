@@ -670,17 +670,6 @@
 
 <nav class="topbar no-print">
   <div class="inner">
-    <div class="topbar-logo" id="logoHome">
-      <div class="topbar-logo-mark">
-        <svg viewBox="0 0 48 48" fill="none" stroke="#e8cf9a" stroke-width="2.2">
-          <circle cx="24" cy="24" r="16"/>
-          <circle cx="24" cy="24" r="6" fill="rgba(232,207,154,0.15)"/>
-          <rect x="21" y="19" width="6" height="6" rx="1.4" fill="#e8cf9a" stroke="none"/>
-          <rect x="22.7" y="25" width="2.6" height="6" fill="#e8cf9a" stroke="none"/>
-        </svg>
-      </div>
-      <div class="topbar-logo-text">VAULT<small>Family Office</small></div>
-    </div>
     <nav class="tab-bar" id="tabBar"></nav>
     <button class="topbar-export-btn" id="topbarExportBtn" title="Exporter en PDF">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
@@ -1331,7 +1320,6 @@ document.getElementById('heroCtaPreset')?.addEventListener('click', () => {
   setTimeout(openOnce, 700); // filet de sécurité si 'scrollend' n'est pas supporté
   btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
 });
-document.getElementById('logoHome')?.addEventListener('click', () => switchTab('accueil'));
 
 // --- Guided tour FAB : apparition différée + pulse, fermeture possible ---
 let tourFabShowTimer = null;
