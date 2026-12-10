@@ -225,22 +225,22 @@
   .topbar-logo-text { font-family: var(--font-body); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.03em; color: var(--ink); line-height: 1.2; }
   .topbar-logo-text small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 0.6rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); margin-top: 1px; }
   .tab-bar {
-    display: flex; gap: 6px; flex: 1; flex-wrap: wrap; position: relative;
+    display: flex; gap: 8px; flex: 1; flex-wrap: wrap; position: relative;
   }
   .navitem { position: relative; flex: none; }
   .navitem > button {
-    display: flex; align-items: center; gap: 6px;
+    display: flex; align-items: center; gap: 7px;
     white-space: nowrap;
     background: var(--cream-light); border: 1px solid var(--line);
-    padding: 7px 14px;
+    padding: 11px 22px;
     border-radius: 100px;
     font-family: var(--font-body);
-    font-size: 0.8rem; font-weight: 600;
+    font-size: 0.95rem; font-weight: 700;
     color: var(--ink-soft);
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
   }
-  .navitem > button .chev { transition: transform 0.16s ease; opacity: 0.55; flex-shrink: 0; }
+  .navitem > button .chev { width: 11px; height: 11px; transition: transform 0.16s ease; opacity: 0.55; flex-shrink: 0; }
   .navitem > button:hover { background: var(--cream); border-color: var(--accent); }
   .navitem > button.active { color: var(--cream-light); background: var(--ink); border-color: var(--ink); }
   .navitem:hover .chev, .navitem:focus-within .chev, .navitem.open .chev { transform: rotate(180deg); }
